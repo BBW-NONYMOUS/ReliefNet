@@ -4,6 +4,11 @@
 runners. No Expo account or local Android Studio is needed. A build takes about
 20–30 minutes.
 
+The deployed backend for this project is **https://releafnet.sksuccs.com**.
+Use that origin as `API_URL` for installed APKs. The repository variable is
+configured to this address. The API URL is embedded at build time, so an older
+APK pointing to a LAN address needs to be rebuilt and updated on the phone.
+
 ## One-time setup
 
 In the GitHub repository: **Settings → Secrets and variables → Actions**.

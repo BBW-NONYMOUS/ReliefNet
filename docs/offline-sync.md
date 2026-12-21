@@ -5,10 +5,27 @@ calls `/api/v1`; it never connects directly to the database. Reports, assistance
 requests and goods donation pledges become the same records officials manage
 in the web application, with the same authorization and validation rules.
 
+## Installed APK and deployed backend
+
+The deployed backend is `https://releafnet.sksuccs.com`. Set `API_URL` to this
+origin, without `/api/v1`. Its health endpoint is
+`https://releafnet.sksuccs.com/api/v1/health`.
+
+An installed APK embeds its API URL at build time. Updating the website or this
+computer's `.env` does not update an already installed APK. Rebuild the APK with
+the deployed URL and install the update. The GitHub Actions `API_URL` repository
+variable is configured to this deployed origin.
+
+The offline banner means the app cannot reach a healthy ReliefNet backend; it
+can appear even with Wi-Fi connected if an older APK points to a private LAN IP.
+Changing backends requires signing in again because sessions, cached data, and
+pending uploads are kept separate for each backend. Do not uninstall the old app
+or clear its data if it contains unsent reports.
+
 ## Local development on a physical phone
 
-The configured API origin in `.env` is `http://192.168.1.101:8001` (this computer's
-current Wi-Fi address). The local Laravel service listens on all interfaces:
+For local development only, set `.env` to `API_URL=http://<your-PC-LAN-IP>:8001`.
+The local Laravel service must listen on all interfaces:
 
 ```powershell
 # From disasterRelief
@@ -16,7 +33,7 @@ php artisan serve --host=0.0.0.0 --port=8001
 ```
 
 Connect the phone to the same Wi-Fi and restart Expo after changing API_URL.
-The phone should be able to open `http://192.168.1.101:8001/api/v1/health` and
+The phone should be able to open `http://<your-PC-LAN-IP>:8001/api/v1/health` and
 see `status: ok` and `database: connected`. If the computer's IP changes, update
 API_URL. A deployed app must use the deployed backend's HTTPS origin instead.
 Storage and saved sessions are separated by backend origin; changing it requires
