@@ -1,39 +1,94 @@
 {
   "expo": {
-    "name": "reliefnet-mobile",
+    "name": "RELIEFNET",
     "slug": "reliefnet-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "reliefnetmobile",
-    "userInterfaceStyle": "automatic",
+    "icon": "./assets/reliefnet-assets/reliefnet-assets/app-icon/ios/AppIcon-1024.png",
+    "scheme": "reliefnet",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F5F9",
+    "primaryColor": "#1D5FA6",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "ph.reliefnet.mobile",
+      "supportsTablet": false,
+      "associatedDomains": ["applinks:reliefnet.example"],
+      "infoPlist": {
+        "NSCameraUsageDescription": "RELIEFNET uses the camera so you can attach photos of an incident as evidence for your barangay.",
+        "NSPhotoLibraryUsageDescription": "RELIEFNET lets you attach existing photos of an incident as evidence for your barangay.",
+        "NSLocationWhenInUseUsageDescription": "RELIEFNET uses your location to pin the affected area of an incident so responders can find it."
+      }
     },
     "android": {
+      "package": "ph.reliefnet.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#1D5FA6",
+        "foregroundImage": "./assets/reliefnet-assets/reliefnet-assets/app-icon/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
+        "backgroundImage": "./assets/reliefnet-assets/reliefnet-assets/app-icon/android/mipmap-xxxhdpi/ic_launcher_background.png",
+        "monochromeImage": "./assets/reliefnet-assets/reliefnet-assets/png/brand/logo_mark_white.png"
       },
+      // Permissions required for the app to function properly
+      "permissions": [
+        "CAMERA",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "reliefnet.example", "pathPrefix": "/app" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/reliefnet-assets/reliefnet-assets/app-icon/playstore-512.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/reliefnet-assets/reliefnet-assets/png/brand/logo_splash_white.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "imageWidth": 160,
+          "backgroundColor": "#1D5FA6"
         }
-      ]
+      ],
+      "expo-image",
+      "expo-secure-store",
+      "expo-localization",
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "RELIEFNET lets you attach existing photos of an incident as evidence for your barangay.",
+          "cameraPermission": "RELIEFNET uses the camera so you can attach photos of an incident as evidence for your barangay."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "RELIEFNET uses your location to pin the affected area of an incident so responders can find it."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#1D5FA6",
+          "sounds": ["./assets/sounds/alert.wav"],
+          "defaultChannel": "updates"
+        }
+      ],
+      "@sentry/react-native"
     ],
     "experiments": {
       "typedRoutes": true

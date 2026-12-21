@@ -1,0 +1,123 @@
+import * as Haptics from 'expo-haptics';
+import type { BottomTabBarProps } from 'expo-router/tabs';
+import { Pressable, View } from 'react-native';
+
+import { HStack } from '@/components/gluestack/hstack';
+import { Icon, Text, type IconName } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
+
+export interface TabSpec {
+  /** Route name inside the tabs layout. */
+  name: string;
+  label: string;
+  icon: IconName;
+  badge?: number;
+}
+
+export interface TabBarProps extends BottomTabBarProps {
+  tabs: TabSpec[];
+  /** Raised 56px centre button, placed after the first `centerAfter` tabs. */
+  centerAction: { label: string; icon: IconName; onPress: () => void };
+  centerAfter?: number;
+}
+
+/**
+ * RELIEFNET tab bar in the gluestack surface style: white bar, hairline top
+ * border, and a raised primary FAB in the centre (Report for residents, Donate
+ * for donors). Safe-area aware.
+ */
+export function TabBar({
+  state,
+  navigation,
+  insets,
+  tabs,
+  centerAction,
+  centerAfter = 2,
+}: TabBarProps) {
+  const activeName = state.routes[state.index]?.name;
+
+  const renderTab = (tab: TabSpec) => {
+    const route = state.routes.find((r) => r.name === tab.name);
+    if (!route) return null;
+    const focused = activeName === tab.name;
+    return (
+      <Pressable
+        key={tab.name}
+        testID={`tab-${tab.name}`}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: focused }}
+        accessibilityLabel={tab.badge ? `${tab.label}, ${tab.badge}` : tab.label}
+        onPress={() => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!focused && !event.defaultPrevented) {
+            Haptics.selectionAsync().catch(() => {});
+            navigation.navigate(route.name, route.params);
+          }
+        }}
+        onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+        className="min-h-12 flex-1 items-center justify-center gap-1 py-1"
+      >
+        <View className={cn('rounded-full px-3 py-0.5', focused && 'bg-primary-light')}>
+          <Icon
+            name={tab.icon}
+            size={24}
+            color={focused ? colors.primary : colors['text-secondary']}
+            strokeWidth={focused ? 2.4 : 2}
+          />
+          {tab.badge ? (
+            <View className="absolute -right-1 -top-1 min-w-4 rounded-full border-2 border-card bg-danger px-1">
+              <Text
+                variant="caption"
+                weight="bold"
+                tone="inverse"
+                className="text-center"
+                maxFontSizeMultiplier={1.2}
+              >
+                {tab.badge > 9 ? '9+' : tab.badge}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        <Text
+          variant="caption"
+          weight={focused ? 'semibold' : 'medium'}
+          className={focused ? 'text-primary' : 'text-text-secondary'}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+        >
+          {tab.label}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  return (
+    <HStack
+      accessibilityRole="tablist"
+      className="items-start border-t border-border bg-card px-2 pt-2 shadow-hard-4"
+      style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+    >
+      {tabs.slice(0, centerAfter).map(renderTab)}
+      <View className="flex-1 items-center">
+        <Pressable
+          testID="tab-center-action"
+          accessibilityRole="button"
+          accessibilityLabel={centerAction.label}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+            centerAction.onPress();
+          }}
+          className="-mt-7 h-14 w-14 items-center justify-center rounded-full border-4 border-card bg-primary shadow-fab active:bg-primary-dark"
+        >
+          <Icon name={centerAction.icon} size={28} color="inverse" strokeWidth={2.4} />
+        </Pressable>
+      </View>
+      {tabs.slice(centerAfter).map(renderTab)}
+    </HStack>
+  );
+}
