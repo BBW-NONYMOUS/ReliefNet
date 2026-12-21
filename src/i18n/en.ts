@@ -128,10 +128,10 @@ const en = {
     pendingApprovalBody:
       'Your barangay or purok president will confirm that you live in the area. You can log in once your account is approved.',
     loginSubtitle: 'Log in to report incidents, request help, or donate.',
-    identifier: 'Email or mobile number',
-    identifierPlaceholder: 'juan@email.com or 0917 123 4567',
+    identifier: 'Gmail',
+    identifierPlaceholder: 'Enter your Gmail',
     password: 'Password',
-    passwordPlaceholder: 'Your password',
+    passwordPlaceholder: 'Enter your password',
     forgotPassword: 'Forgot password?',
     or: 'or',
     continueWithGoogle: 'Continue with Google',

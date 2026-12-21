@@ -128,10 +128,10 @@ const fil: Translations = {
     pendingApprovalBody:
       'Kukumpirmahin ng iyong barangay o purok president na nakatira ka sa lugar. Makakapag-log in ka kapag naaprubahan na ang iyong account.',
     loginSubtitle: 'Mag-log in para mag-ulat, humingi ng tulong, o mag-donate.',
-    identifier: 'Email o mobile number',
-    identifierPlaceholder: 'juan@email.com o 0917 123 4567',
+    identifier: 'Gmail',
+    identifierPlaceholder: 'Ilagay ang iyong Gmail',
     password: 'Password',
-    passwordPlaceholder: 'Ang iyong password',
+    passwordPlaceholder: 'Ilagay ang iyong password',
     forgotPassword: 'Nakalimutan ang password?',
     or: 'o',
     continueWithGoogle: 'Magpatuloy gamit ang Google',

@@ -100,7 +100,7 @@ export function OutboxNotice() {
           leadingIcon="refresh"
           loading={sending}
           onPress={async () => {
-            const sent = await processOutbox({ force: true, userId: user?.id });
+            const sent = await processOutbox({ force: true, retryFailed: true, userId: user?.id });
             if (sent === 0) dialog.reminder(t('resident.waitingToSend'), t('resident.waitingBody'));
           }}
           testID="outbox-retry"

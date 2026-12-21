@@ -128,13 +128,16 @@ export function enqueue<P>(
 }
 
 /**
- * Send every due item. `force` ignores backoff (the "Retry now" button).
+ * Send every due item. `force` ignores backoff; `retryFailed` also resends items
+ * the server rejected earlier (the "Retry now" button), since a rejection can be
+ * fixed on the server side (e.g. a photo upload outage).
  * Returns how many items were delivered.
  */
 export async function processOutbox({
   force = false,
+  retryFailed = false,
   userId,
-}: { force?: boolean; userId?: string } = {}): Promise<number> {
+}: { force?: boolean; retryFailed?: boolean; userId?: string } = {}): Promise<number> {
   const store = useOutbox.getState();
   if (!userId || store.sending || !isOnline()) return 0;
   store.setSending(true);
@@ -142,7 +145,12 @@ export async function processOutbox({
   try {
     const due = useOutbox
       .getState()
-      .items.filter((i) => !i.failed && i.userId === userId && (force || i.nextAttemptAt <= now()));
+      .items.filter(
+        (i) =>
+          i.userId === userId &&
+          (retryFailed || !i.failed) &&
+          (force || retryFailed || i.nextAttemptAt <= now()),
+      );
     for (const item of due) {
       if (!isOnline() || (getUserId && getUserId() !== userId)) break;
       const send = senders[item.kind];
@@ -161,7 +169,7 @@ export async function processOutbox({
         if (isRetryableSyncError(e)) {
           useOutbox
             .getState()
-            .update(item.id, { attempts, nextAttemptAt: now() + backoffMs(attempts) });
+            .update(item.id, { attempts, nextAttemptAt: now() + backoffMs(attempts), failed: null });
           break; // still offline — stop hammering
         }
         const message = e instanceof ApiError ? e.message : 'Could not send';
@@ -169,7 +177,7 @@ export async function processOutbox({
         if (e instanceof ApiError && e.kind === 'unauthorized') {
           useOutbox
             .getState()
-            .update(item.id, { attempts, nextAttemptAt: now() + backoffMs(attempts) });
+            .update(item.id, { attempts, nextAttemptAt: now() + backoffMs(attempts), failed: null });
           break;
         } else {
           useOutbox.getState().update(item.id, { attempts, failed: message });

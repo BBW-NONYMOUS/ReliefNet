@@ -97,6 +97,28 @@ describe('offline outbox', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it('resends a rejected item only when the user asks to retry failed items', async () => {
+    const send = jest
+      .fn()
+      .mockRejectedValueOnce(new ApiError('validation', 'The photos.0 failed to upload.', 422))
+      .mockResolvedValueOnce({ id: 'inc-1' });
+    configureOutbox({ senders: { incident: send }, clock });
+    enqueue('incident', {}, 'Report', 'u-juan');
+
+    await processOutbox({ userId: 'u-juan' });
+    expect(useOutbox.getState().items[0]?.failed).toBe('The photos.0 failed to upload.');
+
+    // Automatic and reconnect syncs leave it alone…
+    await expect(processOutbox({ force: true, userId: 'u-juan' })).resolves.toBe(0);
+    expect(send).toHaveBeenCalledTimes(1);
+
+    // …but "Retry now" resends it once the server problem is fixed.
+    await expect(
+      processOutbox({ force: true, retryFailed: true, userId: 'u-juan' }),
+    ).resolves.toBe(1);
+    expect(useOutbox.getState().items).toHaveLength(0);
+  });
+
   it('does nothing while offline', async () => {
     const send = jest.fn();
     configureOutbox({ senders: { incident: send }, clock });
