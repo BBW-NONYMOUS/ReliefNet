@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 
@@ -55,9 +56,14 @@ export default function Evacuation() {
   }, [centers, me]);
 
   const [mode, setMode] = useState<TravelMode>('walk');
-  const [pickedId, setPickedId] = useState<string | null>(null);
+  // The Map tab opens this screen with the centre the resident tapped.
+  const params = useLocalSearchParams<{ centerId?: string }>();
+  const [pickedId, setPickedId] = useState<string | null>(
+    typeof params.centerId === 'string' && params.centerId ? params.centerId : null,
+  );
   // Default to the nearest centre until the resident picks one themselves.
-  const selectedId = pickedId ?? sorted[0]?.id ?? null;
+  const picked = pickedId && sorted.some((c) => c.id === pickedId) ? pickedId : null;
+  const selectedId = picked ?? sorted[0]?.id ?? null;
 
   const selected = sorted.find((c) => c.id === selectedId) ?? null;
   const route = useEvacuationRoute(

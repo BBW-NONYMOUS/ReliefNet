@@ -8,9 +8,10 @@ import { useOutbox } from '@/services/offlineQueue';
 import { colors } from '@/theme/tokens';
 
 /**
- * Home · Requests · [+ Report] · Alerts · Profile.
+ * Home · Map · [+ Report] · Requests · Alerts · Profile.
  * The prototype's separate "Report" tab duplicated the raised button, so that
- * slot holds Alerts (notifications) instead — keeping the 2 + 2 balance.
+ * slot holds Alerts (notifications) instead. Map sits next to Home so hazards
+ * and evacuation centres are one tap away.
  */
 export default function ResidentTabs() {
   const { t } = useT();
@@ -24,6 +25,7 @@ export default function ResidentTabs() {
           {...props}
           tabs={[
             { name: 'index', label: t('nav.home'), icon: 'home' },
+            { name: 'map', label: t('nav.map'), icon: 'map' },
             {
               name: 'requests',
               label: t('nav.requests'),
@@ -44,6 +46,7 @@ export default function ResidentTabs() {
       )}
     >
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="map" />
       <Tabs.Screen name="requests" />
       <Tabs.Screen name="alerts" />
       <Tabs.Screen name="profile" />

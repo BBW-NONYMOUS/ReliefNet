@@ -264,6 +264,8 @@ export interface DisasterAlert {
   message: string;
   severity: AlertSeverity;
   evacuationCenter: string | null;
+  /** Where it happened; null (or absent on older servers) when filed without a location. */
+  location?: GeoPoint | null;
   issuedAt: string;
 }
 

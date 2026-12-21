@@ -70,7 +70,7 @@ export function TabBar({
       >
         <View
           className={cn(
-            'h-[30px] w-14 items-center justify-center rounded-pill',
+            'h-[30px] w-full max-w-14 items-center justify-center rounded-pill',
             focused && 'bg-primary-light',
           )}
         >
