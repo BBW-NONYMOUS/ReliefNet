@@ -2,7 +2,7 @@ import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from '
 
 import { env } from '@/lib/env';
 
-import { api, ApiError, configureApiSession, isNetworkError } from '../api';
+import { api, ApiError, configureApiSession, isNetworkError, pathId } from '../api';
 import { clearTokens, getAccessToken, getRefreshToken, saveTokens } from '../secureToken';
 
 jest.mock('@/lib/env', () => ({ env: { apiUrl: '' } }));
@@ -130,4 +130,17 @@ describe('session recovery', () => {
     ).rejects.toMatchObject({ kind: 'unauthorized' });
     expect(adapter).not.toHaveBeenCalled();
   });
+});
+
+describe('pathId', () => {
+  it.each(['42', 'don-311', 'c_si_flood', 7])('accepts the plain id %p', (id) => {
+    expect(pathId(id)).toBe(String(id));
+  });
+
+  it.each(['..', '.', '../me', '..%2Fme%2Fdevices', 'a/b', 'x?y=1', '', 'a'.repeat(65)])(
+    'rejects %p before any request is built',
+    (id) => {
+      expect(() => pathId(id)).toThrow(ApiError);
+    },
+  );
 });

@@ -22,18 +22,22 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     const role = useAuthStore.getState().user?.role;
     const m = (re: RegExp) => clean.match(re)?.[1];
 
+    // Ids must be plain (letters, digits, _ and -): a crafted `..%2F…` id must not reach
+    // a screen that puts it into an authenticated API path.
     let id: string | undefined;
     if (/^\/donation\/paid\/?$/.test(clean)) {
-      const donationId = query.match(/(?:^|&)donationId=([^&]+)/)?.[1];
+      const donationId = query.match(/(?:^|&)donationId=([A-Za-z0-9_-]+)(?:&|$)/)?.[1];
       if (initial) return donationId ? `/donor/donations/${donationId}` : '/donor/tracking';
       return '/donor/donate/schedule';
     }
-    if ((id = m(/^\/incidents\/([^/]+)\/?$/))) {
+    if ((id = m(/^\/incidents\/([A-Za-z0-9_-]+)\/?$/))) {
       return role === 'donor' ? '/donor' : `/resident/incidents/${id}`;
     }
-    if ((id = m(/^\/requests\/([^/]+)\/?$/))) return `/resident/requests/${id}`;
-    if ((id = m(/^\/donations\/([^/]+)\/?$/))) return `/donor/donations/${id}`;
-    if ((id = m(/^\/campaigns\/([^/]+)\/?$/))) return `/donor/campaigns/${id}`;
+    if ((id = m(/^\/requests\/([A-Za-z0-9_-]+)\/?$/))) return `/resident/requests/${id}`;
+    if ((id = m(/^\/donations\/([A-Za-z0-9_-]+)\/?$/))) return `/donor/donations/${id}`;
+    if ((id = m(/^\/campaigns\/([A-Za-z0-9_-]+)\/?$/))) return `/donor/campaigns/${id}`;
+    // A detail link whose id isn't plain: open the app's home instead.
+    if (/^\/(incidents|requests|donations|campaigns)\//.test(clean)) return '/';
     // Existing app routes may carry form/detail parameters. Keep them intact.
     return stripped || '/';
   } catch {

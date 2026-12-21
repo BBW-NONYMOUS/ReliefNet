@@ -34,6 +34,17 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * One URL path segment built from an id, which often comes from a deep link or push
+ * payload. Anything but a plain id (`..`, `/`, `%2F`, `?`) is rejected before a request
+ * is sent, so a crafted link cannot steer an authenticated call to another endpoint.
+ */
+export function pathId(id: string | number): string {
+  const segment = String(id);
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(segment)) throw new ApiError('notFound', 'Not found.');
+  return segment;
+}
+
 export function isNetworkError(e: unknown): boolean {
   return e instanceof ApiError ? e.kind === 'network' : axios.isAxiosError(e) && !e.response;
 }

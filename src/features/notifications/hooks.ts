@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { dialog } from '@/components/ui/dialogStore';
 import { useAuthStore } from '@/features/auth/store';
 import { t } from '@/i18n';
-import { ApiError, api } from '@/services/api';
+import { ApiError, api, pathId } from '@/services/api';
 import { setBadgeCount, setSoundAlertsEnabled } from '@/services/notifications';
 import { queryKeys } from '@/services/queryClient';
 
@@ -61,7 +61,7 @@ export function useDismissNotification() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await api.delete(`/me/notifications/${id}`);
+      await api.delete(`/me/notifications/${pathId(id)}`);
     },
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: queryKeys.notifications });

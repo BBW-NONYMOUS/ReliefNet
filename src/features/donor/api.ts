@@ -1,4 +1,4 @@
-import { ApiError, api, type OwnedRequestConfig } from '@/services/api';
+import { ApiError, api, pathId, type OwnedRequestConfig } from '@/services/api';
 import { paymentReturnUrl } from '@/services/payments';
 
 import type {
@@ -34,7 +34,7 @@ export async function fetchCampaigns(q: CampaignQuery): Promise<Campaign[]> {
 }
 
 export async function fetchCampaign(id: string): Promise<Campaign> {
-  const { data } = await api.get<Wrapped<Campaign>>(`/campaigns/${id}`);
+  const { data } = await api.get<Wrapped<Campaign>>(`/campaigns/${pathId(id)}`);
   return data.data;
 }
 
@@ -63,7 +63,7 @@ export async function fetchBarangayPuroks(
   page: number,
   filters: NeedFilters = {},
 ): Promise<PurokPage> {
-  const { data } = await api.get<PurokPage>(`/donor/barangays/${barangayId}/puroks`, {
+  const { data } = await api.get<PurokPage>(`/donor/barangays/${pathId(barangayId)}/puroks`, {
     params: {
       page,
       perPage: 20,
@@ -81,7 +81,7 @@ export async function fetchPurokNeeds(
   purokId: string,
   filters: NeedFilters & { barangayId?: string | null; status?: 'open' | 'pledged' | 'all' } = {},
 ): Promise<PurokNeeds> {
-  const { data } = await api.get<PurokNeeds>(`/donor/puroks/${purokId}/needs`, {
+  const { data } = await api.get<PurokNeeds>(`/donor/puroks/${pathId(purokId)}/needs`, {
     params: {
       barangayId: filters.barangayId ?? undefined,
       category: filters.category ?? undefined,
@@ -95,12 +95,12 @@ export async function fetchPurokNeeds(
 }
 
 export async function fetchNeed(id: string): Promise<Need> {
-  const { data } = await api.get<Wrapped<Need>>(`/donor/needs/${id}`);
+  const { data } = await api.get<Wrapped<Need>>(`/donor/needs/${pathId(id)}`);
   return data.data;
 }
 
 export async function cancelDonation(id: string, reason?: string): Promise<Donation> {
-  const { data } = await api.post<Wrapped<Donation>>(`/donations/${id}/cancel`, {
+  const { data } = await api.post<Wrapped<Donation>>(`/donations/${pathId(id)}/cancel`, {
     reason: reason || undefined,
   });
   return data.data;
@@ -170,18 +170,18 @@ export async function fetchMyDonations(): Promise<Donation[]> {
 }
 
 export async function fetchDonation(id: string): Promise<Donation> {
-  const { data } = await api.get<Wrapped<Donation>>(`/donations/${id}`);
+  const { data } = await api.get<Wrapped<Donation>>(`/donations/${pathId(id)}`);
   return data.data;
 }
 
 export async function fetchBeneficiaries(id: string): Promise<Beneficiary[]> {
-  const { data } = await api.get<Wrapped<Beneficiary[]>>(`/donations/${id}/beneficiaries`);
+  const { data } = await api.get<Wrapped<Beneficiary[]>>(`/donations/${pathId(id)}/beneficiaries`);
   return data.data;
 }
 
 /** Retry payment for an existing pledge (backend issues a fresh checkout session). */
 export async function createCheckout(id: string): Promise<{ checkoutUrl: string }> {
-  const { data } = await api.post<Wrapped<{ checkoutUrl: string }>>(`/donations/${id}/checkout`, {
+  const { data } = await api.post<Wrapped<{ checkoutUrl: string }>>(`/donations/${pathId(id)}/checkout`, {
     returnUrl: paymentReturnUrl(),
   });
   return data.data;

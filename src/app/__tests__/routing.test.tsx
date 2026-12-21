@@ -97,6 +97,20 @@ describe('deep links (reliefnet:// and https://reliefnet.example/app/*)', () => 
     );
   });
 
+  it.each([
+    'reliefnet://donations/..%2F..%2Fme%2Fdevices',
+    'reliefnet://requests/..',
+    'https://reliefnet.example/app/campaigns/x%3Fy',
+  ])('sends a crafted detail link %s home instead of to a screen', (path) => {
+    expect(redirectSystemPath({ path, initial: false })).toBe('/');
+  });
+
+  it('drops a crafted donationId from the payment return link', () => {
+    expect(
+      redirectSystemPath({ path: 'reliefnet://donation/paid?donationId=..%2Fx', initial: true }),
+    ).toBe('/donor/tracking');
+  });
+
   it('sends donors opening an incident link to their home', () => {
     useAuthStore.setState({ user: user('donor'), status: 'authenticated' });
     expect(redirectSystemPath({ path: 'reliefnet://incidents/inc-1', initial: true })).toBe(

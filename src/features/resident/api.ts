@@ -1,4 +1,4 @@
-import { ApiError, api, type OwnedRequestConfig } from '@/services/api';
+import { ApiError, api, pathId, type OwnedRequestConfig } from '@/services/api';
 
 import type {
   AssistanceRequest,
@@ -72,7 +72,7 @@ export async function fetchAlerts(purokId: string): Promise<ActiveAlert[]> {
 }
 
 export async function markSafe(alertId: string): Promise<void> {
-  await api.post(`/alerts/${alertId}/safe`);
+  await api.post(`/alerts/${pathId(alertId)}/safe`);
 }
 
 export async function createIncident(p: IncidentPayload, ownerId?: string): Promise<Incident> {
@@ -114,7 +114,7 @@ export async function fetchMyIncidents(): Promise<Incident[]> {
 }
 
 export async function fetchIncident(id: string): Promise<IncidentDetail> {
-  const { data } = await api.get<Wrapped<IncidentDetail>>(`/incidents/${id}`);
+  const { data } = await api.get<Wrapped<IncidentDetail>>(`/incidents/${pathId(id)}`);
   return data.data;
 }
 
@@ -139,7 +139,7 @@ export async function fetchMyRequests(): Promise<AssistanceRequest[]> {
 }
 
 export async function fetchRequest(id: string): Promise<AssistanceRequest> {
-  const { data } = await api.get<Wrapped<AssistanceRequest>>(`/assistance-requests/${id}`);
+  const { data } = await api.get<Wrapped<AssistanceRequest>>(`/assistance-requests/${pathId(id)}`);
   return data.data;
 }
 
@@ -149,13 +149,13 @@ export async function updateRequest(
   changes: RequestUpdate,
 ): Promise<AssistanceRequest> {
   const { data } = await api.patch<Wrapped<AssistanceRequest>>(
-    `/assistance-requests/${id}`,
+    `/assistance-requests/${pathId(id)}`,
     changes,
   );
   return data.data;
 }
 
 export async function cancelRequest(id: string): Promise<AssistanceRequest> {
-  const { data } = await api.post<Wrapped<AssistanceRequest>>(`/assistance-requests/${id}/cancel`);
+  const { data } = await api.post<Wrapped<AssistanceRequest>>(`/assistance-requests/${pathId(id)}/cancel`);
   return data.data;
 }
