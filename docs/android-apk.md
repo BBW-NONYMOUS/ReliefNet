@@ -52,8 +52,21 @@ Never commit the `.jks` file (`*.jks` is gitignored).
 
 ## Building
 
-- **Any time:** Actions → **android-apk** → **Run workflow**. Optionally add
-  `x86_64` to the architectures to test on a desktop emulator.
+- **Any time:** Actions → **android-apk** → **Run workflow**. Type the backend
+  address into **Backend URL** (leave it blank to use the `API_URL` variable).
+  Optionally add `x86_64` to the architectures to test on a desktop emulator.
+
+### Testing on the same Wi-Fi (backend on your PC)
+
+1. Find the PC's Wi-Fi IP (`ipconfig` → "Wireless LAN adapter Wi-Fi" → IPv4), e.g. `192.168.1.108`.
+2. Start the backend so other devices can reach it:
+   `php artisan serve --host=0.0.0.0 --port=8001` (in `disasterRelief`).
+3. Allow port 8001 through Windows Firewall when Windows asks (Private networks).
+4. Check from the phone's browser: `http://192.168.1.108:8001/api/v1/health` should load.
+5. Run the workflow with Backend URL `http://192.168.1.108:8001`.
+
+The IP is assigned by the router and can change; if the app stops connecting,
+check the IP again and rebuild with the new one.
 - **Release:** push a tag, e.g. `git tag v1.0.0 && git push origin v1.0.0`. The
   APK is also attached to a GitHub Release.
 
