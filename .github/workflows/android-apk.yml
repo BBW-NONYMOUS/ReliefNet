@@ -53,6 +53,7 @@ jobs:
       - name: Install dependencies
         # On failure, surface npm's error lines as an annotation on the run page.
         run: |
+          set -o pipefail # without it the step passes on tee's status even when npm ci fails
           npm ci 2>&1 | tee "$RUNNER_TEMP/npm-ci.log" || {
             msg=$(grep -E '^npm (error|ERR!)' "$RUNNER_TEMP/npm-ci.log" | head -40 | awk '{printf "%s%%0A", $0}')
             echo "::error title=npm ci failed (npm $(npm -v), node $(node -v))::$msg"
