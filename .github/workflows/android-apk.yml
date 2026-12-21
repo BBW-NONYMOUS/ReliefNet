@@ -50,7 +50,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
-      - run: npm ci
+      - name: Install dependencies
+        # On failure, surface npm's error lines as an annotation on the run page.
+        run: |
+          npm ci 2>&1 | tee "$RUNNER_TEMP/npm-ci.log" || {
+            msg=$(grep -E '^npm (error|ERR!)' "$RUNNER_TEMP/npm-ci.log" | head -40 | awk '{printf "%s%%0A", $0}')
+            echo "::error title=npm ci failed (npm $(npm -v), node $(node -v))::$msg"
+            exit 1
+          }
 
       # app.config.ts reads these. Only non-empty values are exported, so an unset
       # variable keeps the config's own default instead of becoming an empty string.
