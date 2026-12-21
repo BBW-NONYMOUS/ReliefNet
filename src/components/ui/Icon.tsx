@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleCheck,
+  CircleDashed,
   CircleX,
   Clock,
   Construction,
@@ -66,7 +67,6 @@ import { AssetImage } from '@/components/illustrations/AssetImage';
 import { colors, type ColorToken } from '@/theme/tokens';
 
 import type { ReliefnetAssetName } from '@/assets/reliefnet';
-
 
 /** Names used in the prototype, plus the extras the screens need. */
 const icons = {
@@ -130,6 +130,7 @@ const icons = {
   trash: Trash2,
   hourglass: Hourglass,
   pen: PenLine,
+  circleDashed: CircleDashed,
   supplies: Package,
   clothing: Package,
   blankets: Package,

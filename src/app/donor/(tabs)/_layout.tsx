@@ -26,6 +26,7 @@ export default function DonorTabs() {
           centerAfter={2}
           centerAction={{
             label: t('nav.donateAction'),
+            shortLabel: t('nav.donate'),
             icon: 'heart',
             onPress: () => {
               useDonationDraft.getState().begin(null);

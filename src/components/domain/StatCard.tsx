@@ -16,7 +16,7 @@ export interface StatCardProps {
 const box = {
   primary: 'bg-primary border-primary',
   danger: 'bg-danger border-danger',
-  outlined: 'bg-card border-border shadow-xs',
+  outlined: 'bg-card border-border',
   glass: 'bg-white/15 border-white/25',
 } as const;
 
@@ -36,7 +36,7 @@ export function StatCard({
       accessible
       accessibilityLabel={`${value} ${label}`}
       className={cn(
-        'flex-1 rounded-xl border',
+        'flex-1 rounded-card border',
         size === 'md' ? 'px-3.5 py-3' : 'px-2.5 py-2',
         box[variant],
         className,
@@ -45,9 +45,9 @@ export function StatCard({
       <Heading
         size={size === 'md' ? 'xl' : 'sm'}
         className={cn(
-          'font-bold',
-          size === 'md' ? 'text-[24px] leading-[30px]' : 'text-[16px] leading-[22px]',
-          inverse ? 'text-inverse' : 'text-text',
+          'font-display',
+          size === 'md' ? 'text-[22px] leading-7' : 'text-[16px] leading-[22px]',
+          inverse ? 'text-inverse' : variant === 'outlined' ? 'text-primary' : 'text-text',
         )}
         style={{ fontVariant: ['tabular-nums'] }}
         numberOfLines={1}

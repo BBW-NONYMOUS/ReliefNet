@@ -36,6 +36,7 @@ export default function ResidentTabs() {
           centerAfter={2}
           centerAction={{
             label: t('nav.reportAction'),
+            shortLabel: t('nav.report'),
             icon: 'plus',
             onPress: () => router.push('/resident/report'),
           }}

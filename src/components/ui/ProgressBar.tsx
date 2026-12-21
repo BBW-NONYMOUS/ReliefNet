@@ -34,7 +34,7 @@ export function ProgressBar({
       className={cn(
         'overflow-hidden rounded-full',
         size === 'sm' ? 'h-2' : 'h-2.5',
-        tone === 'inverse' ? 'bg-white/25' : 'bg-muted',
+        tone === 'inverse' ? 'bg-white/25' : 'bg-primary-light',
         className,
       )}
     >

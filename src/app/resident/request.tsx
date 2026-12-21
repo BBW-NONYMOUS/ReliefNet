@@ -117,7 +117,7 @@ export default function RequestAssistance() {
       footer={
         <Button
           title={t('resident.submitRequest')}
-          variant={values.urgency === 'life_threatening' ? 'danger' : 'primary'}
+          variant={values.urgency === 'life_threatening' ? 'danger' : 'cta'}
           loading={submit.isPending}
           onPress={onSubmit}
           testID="request-submit"

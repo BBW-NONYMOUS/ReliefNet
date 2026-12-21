@@ -265,6 +265,9 @@ const fil: Translations = {
     donateAction: 'Mag-donate',
   },
   greeting: {
+    goodMorning: 'Magandang umaga,',
+    goodAfternoon: 'Magandang hapon,',
+    goodEvening: 'Magandang gabi,',
     morning: 'Magandang umaga, {{name}}',
     afternoon: 'Magandang hapon, {{name}}',
     evening: 'Magandang gabi, {{name}}',
@@ -521,6 +524,9 @@ const fil: Translations = {
     offline: 'Kumonekta sa internet para i-update o kanselahin ang request na ito.',
   },
   donor: {
+    progress: 'Progreso',
+    activeResponse: 'Aktibong pagtugon',
+    yourDonations: 'Iyong mga donasyon',
     searchPlaceholder: 'Maghanap ng barangay, insidente o request',
     catFlood: 'Baha',
     catFire: 'Sunog',
@@ -695,6 +701,10 @@ const fil: Translations = {
     channelUpdates: 'Update sa status',
   },
   profile: {
+    activity: 'Aktibidad',
+    account: 'Account',
+    emergencyHotlines: 'Mga emergency hotline',
+    emergencyHotlinesHint: 'Barangay {{number}} · o tumawag sa 911',
     title: 'Profile',
     residentOf: 'Residente · {{purok}}, Brgy. {{barangay}}',
     donorOf: 'Donor · Brgy. {{barangay}}',

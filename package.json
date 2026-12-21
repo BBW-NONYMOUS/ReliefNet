@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/html-elements": "^0.12.5",
     "@gluestack-ui/core": "^4.1.0-alpha.3",
     "@gluestack-ui/utils": "^4.1.0-alpha.0",

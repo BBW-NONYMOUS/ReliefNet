@@ -20,15 +20,15 @@ export function OfflineBanner() {
     <Animated.View
       entering={FadeInUp.duration(200)}
       exiting={FadeOutUp.duration(200)}
-      className="absolute inset-x-0 top-0 z-50 bg-text"
+      className="absolute inset-x-0 top-0 z-50 border-b border-warning/40 bg-warning-light"
       style={{ paddingTop: insets.top }}
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
       testID="offline-banner"
     >
-      <View className="flex-row items-center gap-2 px-4 py-2">
-        <Icon name={online ? 'refresh' : 'offline'} size={16} color="inverse" />
-        <Text variant="label" weight="medium" tone="inverse" className="flex-1">
+      <View className="flex-row items-center gap-2.5 px-4 py-2.5">
+        <Icon name={online ? 'refresh' : 'offline'} size={20} color="warning-ink" />
+        <Text variant="footnote" weight="bold" tone="warning" className="flex-1">
           {!online
             ? t('offline.banner')
             : sending

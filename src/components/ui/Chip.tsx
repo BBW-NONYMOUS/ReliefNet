@@ -43,16 +43,13 @@ export function Chip({
         onPress?.();
       }}
       hitSlop={{ top: 6, bottom: 6 }}
-      // Keep selection changes as native style updates. Toggling NativeWind's
-      // shadow utility adds a CSS-variable provider and remounts the chip.
-      style={{ boxShadow: !selected && !onDark ? '0 1px 2px rgba(18, 24, 38, 0.05)' : 'none' }}
       className={cn(
-        'min-h-9 flex-row items-center gap-1.5 rounded-pill px-3.5 py-2',
+        'min-h-10 flex-row items-center gap-1.5 rounded-pill px-4 py-2',
         onDark
           ? 'bg-card active:bg-muted'
           : selected
-            ? 'border border-primary bg-primary'
-            : 'border border-border bg-card active:bg-muted',
+            ? 'border border-text bg-text'
+            : 'border border-border-strong bg-card active:bg-muted',
         className,
       )}
     >
@@ -62,7 +59,7 @@ export function Chip({
       {icon ? (
         <Icon name={icon} size={16} color={selected && !onDark ? 'inverse' : 'text'} />
       ) : null}
-      <Text variant="footnote" weight="medium" tone={selected && !onDark ? 'inverse' : 'default'}>
+      <Text variant="footnote" weight="semibold" tone={selected && !onDark ? 'inverse' : 'default'}>
         {label}
       </Text>
     </Pressable>
@@ -165,7 +162,7 @@ function Fade({ side }: { side: 'left' | 'right' }) {
       pointerEvents="none"
       className={cn('absolute bottom-0 top-0 w-6', side === 'left' ? 'left-0' : 'right-0')}
       style={{
-        experimental_backgroundImage: `linear-gradient(to ${side}, rgba(243,245,249,0), rgba(243,245,249,1))`,
+        experimental_backgroundImage: `linear-gradient(to ${side}, rgba(244,247,251,0), rgba(244,247,251,1))`,
       }}
     />
   );

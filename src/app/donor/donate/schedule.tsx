@@ -151,6 +151,7 @@ export default function DonateSchedule() {
           />
           <Button
             title={cash > 0 ? t('donor.donate', { amount: formatPHP(cash) }) : t('donor.pledge')}
+            variant="cta"
             className="flex-1"
             loading={busy}
             onPress={submit}

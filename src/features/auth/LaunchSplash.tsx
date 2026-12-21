@@ -68,28 +68,33 @@ export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: ()
       style={[
         StyleSheet.absoluteFill,
         {
-          backgroundColor: colors.primary,
+          backgroundColor: colors['primary-dark'],
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 1000,
         },
       ]}
     >
+      {/* Two faint rings behind the mark. */}
+      <View
+        pointerEvents="none"
+        className="absolute h-[560px] w-[560px] rounded-full border border-white/10"
+      />
+      <View
+        pointerEvents="none"
+        className="absolute h-[760px] w-[760px] rounded-full border border-white/5"
+      />
       <View className="items-center gap-4 px-8">
         <AnimatedView style={logoStyle}>
           <AuthBrand size={160} inverse />
         </AnimatedView>
         <AnimatedView entering={titleEnter}>
-          <Text variant="display" weight="bold" tone="inverse">
+          <Text variant="display" display tone="inverse">
             {t('common.appName')}
           </Text>
         </AnimatedView>
         <AnimatedView entering={taglineEnter}>
-          <Text
-            variant="body"
-            tone="inverse"
-            className="max-w-[280px] text-center leading-6 opacity-90"
-          >
+          <Text variant="subhead" tone="inverseSecondary" className="max-w-[280px] text-center">
             {t('auth.welcomeTagline')}
           </Text>
         </AnimatedView>

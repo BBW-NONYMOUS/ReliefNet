@@ -92,8 +92,8 @@ export default function Evacuation() {
         query={locations}
         loading={
           <View className="gap-4">
-            <Skeleton height={280} radius={22} />
-            <Skeleton height={120} radius={22} />
+            <Skeleton height={280} radius={12} />
+            <Skeleton height={120} radius={12} />
           </View>
         }
         isEmpty={() => centers.length === 0}
@@ -120,11 +120,11 @@ export default function Evacuation() {
             {selected ? (
               <Card className="gap-3" testID="route-card">
                 <View className="flex-row items-start gap-3">
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-danger-light">
-                    <Icon name="shelter" size={20} color="danger" />
+                  <View className="h-11 w-11 items-center justify-center rounded-card bg-primary-light">
+                    <Icon name="shelter" size={22} color="primary" />
                   </View>
                   <View className="flex-1 gap-0.5">
-                    <Text variant="callout" weight="semibold">
+                    <Text variant="subhead" weight="bold">
                       {selected.name}
                     </Text>
                     <Text variant="footnote" tone="secondary" selectable>
@@ -153,7 +153,7 @@ export default function Evacuation() {
 
                 <Button
                   title={t('resident.openInMaps')}
-                  variant="secondary"
+                  variant="primary"
                   leadingIcon="navigation"
                   onPress={() => openDirections(selected.lat, selected.lng, selected.name, mode)}
                   testID="route-open-maps"
@@ -281,27 +281,28 @@ function CenterRow({
       accessibilityLabel={away ? `${center.name}, ${away}` : center.name}
       onPress={onPress}
       className={cn(
-        'flex-row items-center gap-3 rounded-card border bg-card px-4 py-3',
-        selected ? 'border-primary bg-primary-light' : 'border-border',
+        'min-h-16 flex-row items-center gap-3 rounded-card bg-card px-3.5 py-3',
+        selected ? 'border-[1.5px] border-primary bg-[#F7FAFE]' : 'border border-border',
       )}
       testID={`center-${center.id}`}
     >
       <View
         className={cn(
-          'h-10 w-10 items-center justify-center rounded-full',
-          selected ? 'bg-danger-light' : 'bg-warning-light',
+          'h-11 w-11 items-center justify-center rounded-card',
+          selected ? 'bg-primary' : 'bg-primary-light',
         )}
       >
-        <Icon name="shelter" size={20} color={selected ? 'danger' : 'warning'} />
+        <Icon name="shelter" size={22} color={selected ? 'inverse' : 'primary'} />
       </View>
       <View className="flex-1 gap-0.5">
         <View className="flex-row items-center gap-2">
-          <Text variant="callout" weight="semibold" className="shrink" numberOfLines={1}>
+          <Text variant="body" weight="bold" className="shrink" numberOfLines={1}>
             {center.name}
           </Text>
           {nearest ? (
-            <View className="rounded-pill bg-success-light px-2 py-0.5">
-              <Text variant="caption" weight="semibold" tone="success">
+            <View className="flex-row items-center gap-1 rounded-pill bg-success-light px-2 py-0.5">
+              <Icon name="navigation" size={12} color="success-ink" strokeWidth={2.4} />
+              <Text variant="label" weight="semibold" tone="success">
                 {t('resident.nearest')}
               </Text>
             </View>
@@ -310,14 +311,14 @@ function CenterRow({
         <Text variant="footnote" tone="secondary" numberOfLines={1}>
           {center.address}
         </Text>
-        <Text variant="label" tone="secondary">
+        <Text variant="label" weight="semibold" className="text-text">
           {away ? `${away} · ${capacity}` : capacity}
         </Text>
       </View>
       <Icon
         name={selected ? 'checkCircle' : 'chevronRight'}
         size={20}
-        color={selected ? 'primary' : 'text-secondary'}
+        color={selected ? 'primary' : 'border-strong'}
       />
     </Pressable>
   );

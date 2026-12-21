@@ -7,7 +7,7 @@
     "icon": "./assets/reliefnet-assets/reliefnet-assets/app-icon/ios/AppIcon-1024.png",
     "scheme": "reliefnet",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F3F5F9",
+    "backgroundColor": "#F4F7FB",
     "primaryColor": "#1D5FA6",
     "ios": {
       "bundleIdentifier": "ph.reliefnet.mobile",
@@ -58,7 +58,7 @@
           "image": "./assets/reliefnet-assets/reliefnet-assets/png/brand/logo_splash_white.png",
           "resizeMode": "contain",
           "imageWidth": 160,
-          "backgroundColor": "#1D5FA6"
+          "backgroundColor": "#0D47A1"
         }
       ],
       "expo-image",

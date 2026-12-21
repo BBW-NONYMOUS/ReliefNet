@@ -44,7 +44,7 @@ export type AppHeaderProps =
 /** Greeting header (avatar · hello · bell) or a back header with title, built on gluestack stacks. */
 export function AppHeader(props: AppHeaderProps) {
   const titleClass = cn(
-    'text-[18px] font-semibold leading-6',
+    'font-display text-[18px] leading-6',
     props.inverse ? 'text-inverse' : 'text-text',
   );
 
@@ -97,7 +97,13 @@ export function AppHeader(props: AppHeaderProps) {
       ? () => (router.canGoBack() ? router.back() : router.replace('/'))
       : props.onBack;
   return (
-    <HStack space="xs" className="min-h-14 items-center px-2 pb-2 pt-1">
+    <HStack
+      space="xs"
+      className={cn(
+        'min-h-16 items-center px-2 py-1',
+        !props.inverse && 'mb-2 border-b border-border bg-card',
+      )}
+    >
       {onBack ? (
         <HeaderIconButton
           icon="back"
@@ -154,13 +160,18 @@ function HeaderIconButton({
       onPress={onPress}
       hitSlop={4}
       className={cn(
-        'h-11 w-11 rounded-full',
+        'h-12 w-12 rounded-card',
         inverse ? 'data-[active=true]:bg-white/15' : 'data-[active=true]:bg-muted',
       )}
     >
       <Icon name={icon} size={24} color={inverse ? 'inverse' : 'text'} />
       {dot ? (
-        <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-danger" />
+        <View
+          className={cn(
+            'absolute right-3 top-3 h-2.5 w-2.5 rounded-full border-2 bg-cta',
+            inverse ? 'border-primary' : 'border-card',
+          )}
+        />
       ) : null}
     </GSButton>
   );

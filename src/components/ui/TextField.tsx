@@ -66,7 +66,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
       {label ? (
         <FormControlLabel className="mb-0">
           <FormControlLabelText
-            className="font-medium text-[13px] leading-[18px] text-text-secondary"
+            className="font-semibold text-[14px] leading-5 text-text-secondary"
             nativeID={testID ? `${testID}-label` : undefined}
           >
             {label}
@@ -77,7 +77,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         isInvalid={Boolean(error)}
         isDisabled={!editable}
         className={cn(
-          'h-auto min-h-12 gap-2 rounded-lg border-border bg-card px-3.5 shadow-none',
+          'h-auto min-h-[52px] gap-2 rounded-input border-border-strong bg-card px-3.5 shadow-none',
           'data-[focus=true]:border-2 data-[focus=true]:border-primary data-[focus=true]:px-[13px]',
           'data-[invalid=true]:border-2 data-[invalid=true]:border-danger data-[invalid=true]:px-[13px]',
           'data-[disabled=true]:bg-muted data-[disabled=true]:opacity-100',
@@ -98,7 +98,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           selectionColor={colors.primary}
           textAlignVertical={multiline ? 'top' : 'center'}
           className={cn(
-            'h-auto py-3 font-regular text-[15px] leading-[21px] text-text',
+            'h-auto py-3 font-regular text-[16px] leading-[22px] text-text',
             multiline && 'min-h-24 py-0',
             inputClassName,
           )}
@@ -127,13 +127,16 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
       {error ? (
         <FormControlError className="mt-0 items-start gap-1.5" accessibilityLiveRegion="polite">
           <Icon name="info" size={14} color="danger" />
-          <FormControlErrorText className="flex-1 text-[12px] leading-4 text-danger-ink" selectable>
+          <FormControlErrorText
+            className="flex-1 text-[13px] leading-[18px] text-danger-ink"
+            selectable
+          >
             {error}
           </FormControlErrorText>
         </FormControlError>
       ) : helper ? (
         <FormControlHelper className="mt-0">
-          <FormControlHelperText className="text-[12px] leading-4 text-text-secondary">
+          <FormControlHelperText className="text-[13px] leading-[18px] text-text-secondary">
             {helper}
           </FormControlHelperText>
         </FormControlHelper>

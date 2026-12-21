@@ -17,9 +17,9 @@ export function Toggle({ disabled, ...props }: ToggleProps) {
     <Switch
       accessibilityRole="switch"
       isDisabled={disabled}
-      trackColor={{ false: colors.border, true: colors.primary }}
+      trackColor={{ false: colors['border-strong'], true: colors.primary }}
       thumbColor={process.env.EXPO_OS === 'android' ? colors.card : undefined}
-      ios_backgroundColor={colors.border}
+      ios_backgroundColor={colors['border-strong']}
       {...props}
     />
   );

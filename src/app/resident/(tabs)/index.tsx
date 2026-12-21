@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { FlatList } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
-import { AlertBanner, AppHeader, CampaignCard, CategoryGrid } from '@/components/domain';
+import { AlertBanner, BrandHeader, CampaignCard, CategoryGrid } from '@/components/domain';
 import { ReliefHero } from '@/components/domain/ReliefHero';
 import { HStack } from '@/components/gluestack/hstack';
 import { VStack } from '@/components/gluestack/vstack';
 import {
+  Avatar,
   EmptyState,
   ListItem,
   QueryView,
@@ -23,10 +24,9 @@ import { useUnreadCount } from '@/features/notifications/hooks';
 import { useAlerts, useMarkSafe, useMyIncidents, useMyRequests } from '@/features/resident/hooks';
 import {
   categoryShort,
-  firstName,
-  greeting,
   incidentIcon,
   membersLabel,
+  partOfDayGreeting,
 } from '@/features/shared/labels';
 import { useT } from '@/i18n';
 import { formatRelative, formatShortDate, formatTime } from '@/lib/format';
@@ -95,20 +95,34 @@ export default function ResidentHome() {
 
   return (
     <Screen
-      header={
-        <AppHeader
-          variant="greeting"
-          title={greeting(firstName(user?.fullName))}
+      hero={
+        <BrandHeader
+          eyebrow={partOfDayGreeting()}
+          title={user?.fullName ?? ''}
           subtitle={
             purokName && barangay
               ? t('greeting.location', { purok: purokName, barangay: barangay.name })
               : undefined
           }
-          name={user?.fullName ?? ''}
-          avatarUrl={user?.avatarUrl}
-          unread={unread}
-          onAvatarPress={() => router.navigate('/resident/profile')}
-          onBellPress={() => router.navigate('/resident/alerts')}
+          leading={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.title')}
+              onPress={() => router.navigate('/resident/profile')}
+              hitSlop={4}
+            >
+              <Avatar name={user?.fullName ?? ''} uri={user?.avatarUrl} size={44} ring />
+            </Pressable>
+          }
+          action={{
+            icon: 'bell',
+            label: unread
+              ? `${t('common.notifications')}, ${unread} ${t('common.unread')}`
+              : t('common.notifications'),
+            dot: Boolean(unread),
+            onPress: () => router.navigate('/resident/alerts'),
+            testID: 'header-bell',
+          }}
         />
       }
       refreshing={refreshing}
@@ -117,58 +131,67 @@ export default function ResidentHome() {
       contentClassName="gap-5"
       testID="resident-home"
     >
-      {/* Active alert for my purok */}
-      <QueryView
-        query={alerts}
-        loading={<Skeleton height={180} radius={12} />}
-        isEmpty={(d) => d.length === 0}
-        empty={{
-          icon: 'shield',
-          tone: 'success',
-          compact: true,
-          title: t('resident.noAlerts', { purok: purokName || t('common.purok') }),
-          body: t('resident.noAlertsBody'),
-        }}
+      {/* Active alert for my purok. It overlaps the blue band, so the quiet
+          states (loading, all clear, error) sit on a white card. */}
+      <View
+        className={alerts.data?.length ? undefined : 'rounded-card border border-border bg-card'}
       >
-        {(list) => (
-          <VStack space="md">
-            {list.map((a) => (
-              <AlertBanner
-                key={a.id}
-                testID="alert-banner"
-                title={t('resident.activeAlert', { title: a.title.toUpperCase() })}
-                time={formatRelative(a.issuedAt)}
-                message={a.message}
-                image={`illustration:${a.type === 'fire' ? 'fire' : 'flood'}`}
-                onPress={() =>
-                  a.incidentId
-                    ? router.push(`/resident/incidents/${a.incidentId}`)
-                    : router.push('/resident/evacuation')
-                }
-                actions={[
-                  {
-                    label: t('resident.viewDetails'),
-                    onPress: () =>
-                      a.incidentId
-                        ? router.push(`/resident/incidents/${a.incidentId}`)
-                        : router.push('/resident/evacuation'),
-                  },
-                  {
-                    label: a.markedSafe ? t('resident.markedSafe') : t('resident.imSafe'),
-                    selected: a.markedSafe,
-                    onPress: () => {
-                      if (a.markedSafe) return;
-                      markSafe.mutate(a.id, {
-                        onSuccess: () => toast.success(t('resident.markedSafeToast')),
-                      });
+        <QueryView
+          query={alerts}
+          loading={
+            <View className="p-4">
+              <Skeleton height={148} radius={8} />
+            </View>
+          }
+          isEmpty={(d) => d.length === 0}
+          empty={{
+            icon: 'shield',
+            tone: 'success',
+            compact: true,
+            title: t('resident.noAlerts', { purok: purokName || t('common.purok') }),
+            body: t('resident.noAlertsBody'),
+          }}
+        >
+          {(list) => (
+            <VStack space="md">
+              {list.map((a) => (
+                <AlertBanner
+                  key={a.id}
+                  testID="alert-banner"
+                  title={t('resident.activeAlert', { title: a.title })}
+                  time={formatRelative(a.issuedAt)}
+                  message={a.message}
+                  image={`illustration:${a.type === 'fire' ? 'fire' : 'flood'}`}
+                  onPress={() =>
+                    a.incidentId
+                      ? router.push(`/resident/incidents/${a.incidentId}`)
+                      : router.push('/resident/evacuation')
+                  }
+                  actions={[
+                    {
+                      label: t('resident.viewDetails'),
+                      onPress: () =>
+                        a.incidentId
+                          ? router.push(`/resident/incidents/${a.incidentId}`)
+                          : router.push('/resident/evacuation'),
                     },
-                  },
-                ]}
-              />
-            ))}
-          </VStack>
-        )}
-      </QueryView>
+                    {
+                      label: a.markedSafe ? t('resident.markedSafe') : t('resident.imSafe'),
+                      selected: a.markedSafe,
+                      onPress: () => {
+                        if (a.markedSafe) return;
+                        markSafe.mutate(a.id, {
+                          onSuccess: () => toast.success(t('resident.markedSafeToast')),
+                        });
+                      },
+                    },
+                  ]}
+                />
+              ))}
+            </VStack>
+          )}
+        </QueryView>
+      </View>
 
       <CategoryGrid
         testID="resident-shortcuts"

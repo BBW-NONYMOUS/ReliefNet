@@ -47,6 +47,14 @@ export function greeting(firstName: string, now = new Date()): string {
   return t('greeting.evening', { name: firstName });
 }
 
+/** "Good afternoon," eyebrow above the user's name (Manila time of day). */
+export function partOfDayGreeting(now = new Date()): string {
+  const h = manilaHour(now);
+  if (h < 12) return t('greeting.goodMorning');
+  if (h < 18) return t('greeting.goodAfternoon');
+  return t('greeting.goodEvening');
+}
+
 export const firstName = (fullName: string | undefined) => fullName?.split(/\s+/)[0] ?? '';
 
 export function requestTimeline(r: Pick<AssistanceRequest, 'timeline'>) {

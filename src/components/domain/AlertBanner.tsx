@@ -37,7 +37,7 @@ export function AlertBanner({
       accessibilityLabel={`${title}. ${message}. ${time}`}
       onPress={onPress}
       disabled={!onPress}
-      className={cn('overflow-hidden rounded-xl bg-danger shadow-raised', className)}
+      className={cn('overflow-hidden rounded-card bg-danger', className)}
     >
       {image !== null ? (
         <View className="h-24">
@@ -46,16 +46,22 @@ export function AlertBanner({
       ) : null}
       <VStack space="sm" className="px-4 pb-3.5 pt-3">
         <HStack space="sm" className="items-center">
-          <Badge variant="outline" className="rounded-md border-0 bg-white/20 px-2 py-0.5">
-            <HStack space="xs" className="items-center">
-              <Icon name="alert" size={14} color="inverse" />
-              <BadgeText className="font-bold text-[11px] leading-4 text-inverse" numberOfLines={1}>
+          <Badge
+            variant="outline"
+            className="shrink rounded-pill border-0 bg-danger-ink px-2.5 py-1"
+          >
+            <HStack space="xs" className="shrink items-center">
+              <Icon name="alert" size={16} color="inverse" />
+              <BadgeText
+                className="shrink font-bold text-[13px] leading-[18px] text-inverse"
+                numberOfLines={2}
+              >
                 {title}
               </BadgeText>
             </HStack>
           </Badge>
           <View className="flex-1" />
-          <Text variant="caption" tone="inverse">
+          <Text variant="label" weight="medium" tone="inverse">
             {time}
           </Text>
         </HStack>

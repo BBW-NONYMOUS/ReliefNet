@@ -150,7 +150,7 @@ export default function GivePurokNeeds() {
       {purok ? (
         <Button
           title={t('give.giveToPurok', { name: purok.name.replace(/^purok\s+/i, '') })}
-          variant="secondary"
+          variant="cta"
           leadingIcon="handHeart"
           onPress={giveToPurok}
           testID="give-to-purok"

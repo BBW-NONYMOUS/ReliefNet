@@ -12,12 +12,12 @@ export type IconTint = 'primary' | 'danger' | 'success' | 'warning' | 'muted';
 
 const tint: Record<
   IconTint,
-  { bg: string; fg: 'primary' | 'danger' | 'success' | 'warning' | 'text-secondary' }
+  { bg: string; fg: 'primary' | 'danger-ink' | 'success-ink' | 'warning-ink' | 'text-secondary' }
 > = {
   primary: { bg: 'bg-primary-light', fg: 'primary' },
-  danger: { bg: 'bg-danger-light', fg: 'danger' },
-  success: { bg: 'bg-success-light', fg: 'success' },
-  warning: { bg: 'bg-warning-light', fg: 'warning' },
+  danger: { bg: 'bg-danger-light', fg: 'danger-ink' },
+  success: { bg: 'bg-success-light', fg: 'success-ink' },
+  warning: { bg: 'bg-warning-light', fg: 'warning-ink' },
   muted: { bg: 'bg-muted', fg: 'text-secondary' },
 };
 
@@ -57,9 +57,9 @@ export function ListItem({
     <>
       {icon ? (
         <View
-          className={cn('h-10 w-10 items-center justify-center rounded-full', tint[iconTint].bg)}
+          className={cn('h-11 w-11 items-center justify-center rounded-card', tint[iconTint].bg)}
         >
-          <Icon name={icon} size={20} color={tint[iconTint].fg} />
+          <Icon name={icon} size={22} color={tint[iconTint].fg} />
         </View>
       ) : null}
       <View className="flex-1 gap-0.5">
@@ -67,7 +67,7 @@ export function ListItem({
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="label" tone="secondary" numberOfLines={2}>
+          <Text variant="footnote" tone="secondary" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
@@ -77,12 +77,12 @@ export function ListItem({
         <View className="h-2.5 w-2.5 rounded-full bg-danger" accessibilityLabel="unread" />
       ) : null}
       {onPress && (chevron ?? (!status && !trailing)) ? (
-        <Icon name="chevronRight" size={18} color="text-secondary" />
+        <Icon name="chevronRight" size={20} color="border-strong" />
       ) : null}
     </>
   );
   const cls = cn(
-    'min-h-16 flex-row items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3 shadow-xs',
+    'min-h-16 flex-row items-center gap-3 rounded-card border border-border bg-card px-3.5 py-3',
     className,
   );
 

@@ -257,6 +257,9 @@ const en = {
     donateAction: 'Make a donation',
   },
   greeting: {
+    goodMorning: 'Good morning,',
+    goodAfternoon: 'Good afternoon,',
+    goodEvening: 'Good evening,',
     morning: 'Magandang umaga, {{name}}',
     afternoon: 'Magandang hapon, {{name}}',
     evening: 'Magandang gabi, {{name}}',
@@ -517,6 +520,9 @@ const en = {
     offline: 'Connect to the internet to update or cancel this request.',
   },
   donor: {
+    progress: 'Progress',
+    activeResponse: 'Active response',
+    yourDonations: 'Your donations',
     searchPlaceholder: 'Search barangay, incident or request',
     catFlood: 'Flood',
     catFire: 'Fire',
@@ -695,6 +701,10 @@ const en = {
     channelUpdates: 'Status updates',
   },
   profile: {
+    activity: 'Activity',
+    account: 'Account',
+    emergencyHotlines: 'Emergency hotlines',
+    emergencyHotlinesHint: 'Barangay {{number}} · or dial 911',
     title: 'Profile',
     residentOf: 'Resident · {{purok}}, Brgy. {{barangay}}',
     donorOf: 'Donor · Brgy. {{barangay}}',

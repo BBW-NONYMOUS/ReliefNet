@@ -1,4 +1,13 @@
-import { colors, fontFamily, fontSize, lineHeight, radii, shadows, spacing } from '../tokens';
+import {
+  colors,
+  displayFamily,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  radii,
+  shadows,
+  spacing,
+} from '../tokens';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tailwind = require('../../../tailwind.config.js');
@@ -37,6 +46,10 @@ describe('tailwind.config.js mirrors src/theme/tokens.ts', () => {
     expect(theme.fontFamily[key]).toEqual([value]);
   });
 
+  it.each(Object.entries(displayFamily))('display family %s', (key, value) => {
+    expect(theme.fontFamily[key]).toEqual([value]);
+  });
+
   it.each(Object.entries(shadows))('shadow %s', (key, value) => {
     expect(theme.extend.boxShadow[key]).toBe(value);
   });
@@ -59,19 +72,27 @@ describe('text colour pairs meet WCAG AA (4.5:1)', () => {
     ['body text on bg', 'text', 'bg'],
     ['secondary text on card', 'text-secondary', 'card'],
     ['secondary text on bg', 'text-secondary', 'bg'],
-    ['secondary text on muted', 'text-secondary', 'muted'],
     ['danger text on card', 'danger', 'card'],
     ['white on primary', 'inverse', 'primary'],
     ['white on primary-dark', 'inverse', 'primary-dark'],
     ['white on danger', 'inverse', 'danger'],
-    ['Pending badge', 'warning-ink', 'warning-light'],
-    ['Verified badge', 'primary', 'primary-light'],
-    ['Ongoing badge', 'info-ink', 'primary-light'],
+    ['secondary text on muted', 'text-secondary', 'muted'],
+    ['muted text on the blue header', 'inverse-secondary', 'primary'],
+    ['CTA label on amber', 'cta-ink', 'cta'],
+    ['Pending badge', 'neutral-ink', 'neutral-light'],
+    ['Verified badge', 'primary-dark', 'primary-light'],
+    ['In progress badge', 'warning-ink', 'warning-light'],
+    ['Priority badge', 'priority-ink', 'priority-light'],
     ['Completed badge', 'success-ink', 'success-light'],
     ['Rejected badge', 'danger-ink', 'danger-light'],
-    ['Priority badge', 'text', 'warning'],
   ];
   it.each(pairs)('%s', (_label, fg, bg) => {
     expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('non-text contrast (3:1)', () => {
+  it('input border on white', () => {
+    expect(contrast(colors['border-strong'], colors.card)).toBeGreaterThanOrEqual(3);
   });
 });

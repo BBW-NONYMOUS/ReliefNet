@@ -12,7 +12,11 @@ import { Icon, type IconName } from './Icon';
 
 import type { PressableProps } from 'react-native';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+/**
+ * cta = amber call to action with dark text (Donate, Report, Submit): one per screen.
+ * primary = brand blue. ghost = white with a 3:1 outline.
+ */
+export type ButtonVariant = 'cta' | 'primary' | 'secondary' | 'danger' | 'ghost';
 export type ButtonSize = 'md' | 'sm';
 
 export interface ButtonProps extends Omit<PressableProps, 'children'> {
@@ -31,6 +35,7 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
 
 /** RELIEFNET variants → gluestack-ui button variants. */
 const gsVariant = {
+  cta: 'default',
   primary: 'default',
   secondary: 'secondary',
   danger: 'destructive',
@@ -38,6 +43,7 @@ const gsVariant = {
 } as const;
 
 const fg: Record<ButtonVariant, string> = {
+  cta: colors['cta-ink'],
   primary: colors.inverse,
   secondary: colors.primary,
   danger: colors.inverse,
@@ -62,7 +68,7 @@ function splitClasses(className?: string) {
 }
 
 /**
- * gluestack-ui Button in the RELIEFNET palette. md = 52px min height, sm = 44px. Loading keeps the label in layout
+ * gluestack-ui Button in the RELIEFNET palette. md = 52px min height, sm = 48px. Loading keeps the label in layout
  * (invisible) so width never jumps; label and spinner crossfade. Scales to
  * 0.97 while held.
  */
@@ -125,12 +131,13 @@ export const Button = forwardRef<ComponentRef<typeof GSButton>, ButtonProps>(fun
             onPress?.(e);
           }}
           className={cn(
-            'rounded-2xl border border-transparent web:focus-visible:ring-2 web:focus-visible:ring-primary web:focus-visible:ring-offset-2',
-            size === 'md' ? 'min-h-[52px] px-5 py-3.5' : 'min-h-11 rounded-xl px-3.5 py-2.5',
-            variant === 'primary' && 'bg-primary shadow-sm data-[active=true]:bg-primary-dark',
+            'rounded-input border border-transparent web:focus-visible:ring-2 web:focus-visible:ring-primary web:focus-visible:ring-offset-2',
+            size === 'md' ? 'min-h-[52px] px-5 py-3.5' : 'min-h-12 px-4 py-2.5',
+            variant === 'cta' && 'bg-cta data-[active=true]:bg-cta-pressed',
+            variant === 'primary' && 'bg-primary data-[active=true]:bg-primary-dark',
             variant === 'secondary' && 'bg-primary-light data-[active=true]:bg-primary/15',
             variant === 'danger' && 'bg-danger data-[active=true]:bg-danger-ink',
-            variant === 'ghost' && 'border-border bg-card data-[active=true]:bg-muted',
+            variant === 'ghost' && 'border-border-strong bg-card data-[active=true]:bg-muted',
             // gluestack dims disabled buttons; a loading button should stay vivid.
             loading && 'data-[disabled=true]:opacity-100',
             inner,
@@ -143,13 +150,16 @@ export const Button = forwardRef<ComponentRef<typeof GSButton>, ButtonProps>(fun
             ) : null}
             <ButtonText
               className={cn(
-                'shrink text-center font-semibold',
+                'shrink text-center',
+                variant === 'cta' ? 'font-bold' : 'font-semibold',
                 variant === 'primary' || variant === 'danger'
                   ? 'text-inverse'
-                  : variant === 'secondary'
-                    ? 'text-primary'
-                    : 'text-text',
-                size === 'md' ? 'text-[16px] leading-[22px]' : 'text-[13px] leading-[18px]',
+                  : variant === 'cta'
+                    ? 'text-cta-ink'
+                    : variant === 'secondary'
+                      ? 'text-primary-dark'
+                      : 'text-text',
+                size === 'md' ? 'text-[16px] leading-[22px]' : 'text-[15px] leading-[20px]',
               )}
             >
               {title}

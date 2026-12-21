@@ -6,7 +6,7 @@ import {
 } from '@/components/gluestack/avatar';
 import { cn } from '@/lib/cn';
 
-export type AvatarSize = 32 | 44 | 56;
+export type AvatarSize = 32 | 44 | 56 | 64;
 
 export interface AvatarProps {
   name: string;
@@ -34,15 +34,16 @@ export function initials(name: string): string {
  * gets the same colour.
  */
 const gradients = [
-  'linear-gradient(135deg, #F2B35A, #D1434C)',
-  'linear-gradient(135deg, #5FA0E6, #2B9A61)',
-  'linear-gradient(135deg, #2D7FD3, #154A82)',
+  'linear-gradient(135deg, #FFB74D, #C62828)',
+  'linear-gradient(135deg, #42A5F5, #2E7D32)',
+  'linear-gradient(135deg, #1E88E5, #0D47A1)',
 ];
 
 const fontClass = {
   32: 'text-[12px] leading-4',
   44: 'text-[15px] leading-[21px]',
   56: 'text-[18px] leading-6',
+  64: 'font-display text-[24px] leading-[30px]',
 } as const;
 
 /** gluestack-ui Avatar with the RELIEFNET initials gradient fallback. */

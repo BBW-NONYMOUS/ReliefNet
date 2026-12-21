@@ -18,14 +18,20 @@ export interface TabSpec {
 export interface TabBarProps extends BottomTabBarProps {
   tabs: TabSpec[];
   /** Raised 56px centre button, placed after the first `centerAfter` tabs. */
-  centerAction: { label: string; icon: IconName; onPress: () => void };
+  centerAction: {
+    label: string;
+    /** Visible word under the button (defaults to `label`). */
+    shortLabel?: string;
+    icon: IconName;
+    onPress: () => void;
+  };
   centerAfter?: number;
 }
 
 /**
- * RELIEFNET tab bar in the gluestack surface style: white bar, hairline top
- * border, and a raised primary FAB in the centre (Report for residents, Donate
- * for donors). Safe-area aware.
+ * RELIEFNET tab bar: white bar with a hairline top border, a blue pill behind
+ * the active icon, and a raised amber action in the centre (Report for
+ * residents, Donate for donors) that always shows its word. Safe-area aware.
  */
 export function TabBar({
   state,
@@ -62,20 +68,25 @@ export function TabBar({
         onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
         className="min-h-12 flex-1 items-center justify-center gap-1 py-1"
       >
-        <View className={cn('rounded-full px-3 py-0.5', focused && 'bg-primary-light')}>
+        <View
+          className={cn(
+            'h-[30px] w-14 items-center justify-center rounded-pill',
+            focused && 'bg-primary-light',
+          )}
+        >
           <Icon
             name={tab.icon}
-            size={24}
+            size={22}
             color={focused ? colors.primary : colors['text-secondary']}
-            strokeWidth={focused ? 2.4 : 2}
+            strokeWidth={focused ? 2.2 : 2}
           />
           {tab.badge ? (
-            <View className="absolute -right-1 -top-1 min-w-4 rounded-full border-2 border-card bg-danger px-1">
+            <View className="absolute -top-1 right-1.5 min-w-[18px] rounded-full border-2 border-card bg-danger px-1">
               <Text
                 variant="caption"
                 weight="bold"
                 tone="inverse"
-                className="text-center"
+                className="text-center text-[11px] leading-[14px]"
                 maxFontSizeMultiplier={1.2}
               >
                 {tab.badge > 9 ? '9+' : tab.badge}
@@ -84,8 +95,8 @@ export function TabBar({
           ) : null}
         </View>
         <Text
-          variant="caption"
-          weight={focused ? 'semibold' : 'medium'}
+          variant="label"
+          weight={focused ? 'bold' : 'medium'}
           className={focused ? 'text-primary' : 'text-text-secondary'}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}
@@ -99,24 +110,42 @@ export function TabBar({
   return (
     <HStack
       accessibilityRole="tablist"
-      className="items-start border-t border-border bg-card px-2 pt-2 shadow-hard-4"
+      className="items-start border-t border-border bg-card px-2 pt-2"
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
     >
       {tabs.slice(0, centerAfter).map(renderTab)}
-      <View className="flex-1 items-center">
-        <Pressable
-          testID="tab-center-action"
-          accessibilityRole="button"
-          accessibilityLabel={centerAction.label}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-            centerAction.onPress();
-          }}
-          className="-mt-7 h-14 w-14 items-center justify-center rounded-full border-4 border-card bg-primary shadow-fab active:bg-primary-dark"
-        >
-          <Icon name={centerAction.icon} size={28} color="inverse" strokeWidth={2.4} />
-        </Pressable>
-      </View>
+      <Pressable
+        testID="tab-center-action"
+        accessibilityRole="button"
+        accessibilityLabel={centerAction.label}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+          centerAction.onPress();
+        }}
+        className="flex-1 items-center gap-1"
+      >
+        {({ pressed }) => (
+          <>
+            <View
+              className={cn(
+                '-mt-6 h-14 w-14 items-center justify-center rounded-full border-4 border-card shadow-fab',
+                pressed ? 'bg-cta-pressed' : 'bg-cta',
+              )}
+            >
+              <Icon name={centerAction.icon} size={26} color="cta-ink" strokeWidth={2.4} />
+            </View>
+            <Text
+              variant="label"
+              weight="bold"
+              className="text-cta-ink"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+            >
+              {centerAction.shortLabel ?? centerAction.label}
+            </Text>
+          </>
+        )}
+      </Pressable>
       {tabs.slice(centerAfter).map(renderTab)}
     </HStack>
   );

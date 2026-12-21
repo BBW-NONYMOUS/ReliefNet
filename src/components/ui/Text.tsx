@@ -5,13 +5,26 @@ import { cn } from '@/lib/cn';
 import type { FontSizeToken, FontWeightToken } from '@/theme/tokens';
 
 export type TextTone =
-  'default' | 'secondary' | 'primary' | 'danger' | 'success' | 'warning' | 'inverse' | 'inherit';
+  | 'default'
+  | 'secondary'
+  | 'primary'
+  | 'danger'
+  | 'success'
+  | 'warning'
+  | 'inverse'
+  | 'inverseSecondary'
+  | 'inherit';
 
 export interface TextProps extends RNTextProps {
-  /** Type-scale step from tokens.fontSize. Default `body` (14px). */
+  /** Type-scale step from tokens.fontSize. Default `body` (16px). */
   variant?: FontSizeToken;
   weight?: FontWeightToken;
   tone?: TextTone;
+  /**
+   * Use the display face (Plus Jakarta Sans 800) for titles and headings.
+   * `weight` is ignored; `bold` picks the 700 cut instead.
+   */
+  display?: boolean | 'bold';
   className?: string;
 }
 
@@ -44,6 +57,7 @@ const toneClass: Record<TextTone, string> = {
   success: 'text-success-ink',
   warning: 'text-warning-ink',
   inverse: 'text-inverse',
+  inverseSecondary: 'text-inverse-secondary',
   inherit: '',
 };
 
@@ -52,13 +66,18 @@ const toneClass: Record<TextTone, string> = {
  * directly — they pick a variant, weight and tone. Scales with Dynamic Type.
  */
 export const Text = forwardRef<RNText, TextProps>(function Text(
-  { variant = 'body', weight = 'regular', tone = 'default', className, ...props },
+  { variant = 'body', weight = 'regular', tone = 'default', display, className, ...props },
   ref,
 ) {
   return (
     <RNText
       ref={ref}
-      className={cn(variantClass[variant], weightClass[weight], toneClass[tone], className)}
+      className={cn(
+        variantClass[variant],
+        display ? (display === 'bold' ? 'font-display-bold' : 'font-display') : weightClass[weight],
+        toneClass[tone],
+        className,
+      )}
       {...props}
     />
   );

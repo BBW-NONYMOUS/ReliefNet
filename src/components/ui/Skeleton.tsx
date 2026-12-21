@@ -26,12 +26,13 @@ export function Skeleton({ width = '100%', height = 14, radius = 8, className }:
 /** Skeleton shaped like a ListItem row. */
 export function SkeletonRow() {
   return (
-    <View className="min-h-16 flex-row items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3">
-      <Skeleton width={40} height={40} radius={20} />
+    <View className="min-h-16 flex-row items-center gap-3 rounded-card border border-border bg-card px-3.5 py-3">
+      <Skeleton width={44} height={44} radius={12} />
       <View className="flex-1 gap-2">
         <Skeleton width="70%" height={14} />
-        <Skeleton width="45%" height={10} />
+        <Skeleton width="45%" height={12} />
       </View>
+      <Skeleton width={84} height={28} radius={999} />
     </View>
   );
 }
@@ -39,7 +40,7 @@ export function SkeletonRow() {
 /** Skeleton shaped like a CampaignCard. */
 export function SkeletonCard({ width = 250 }: { width?: DimensionValue }) {
   return (
-    <View style={{ width }} className="overflow-hidden rounded-xl border border-border bg-card">
+    <View style={{ width }} className="overflow-hidden rounded-card border border-border bg-card">
       <Skeleton height={140} radius={0} />
       <View className="gap-2.5 p-3.5">
         <Skeleton width="80%" height={14} />

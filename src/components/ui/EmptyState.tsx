@@ -31,8 +31,8 @@ const toneBg = {
 } as const;
 const toneFg = {
   primary: 'primary',
-  danger: 'danger',
-  success: 'success',
+  danger: 'danger-ink',
+  success: 'success-ink',
   muted: 'text-secondary',
 } as const;
 
@@ -65,11 +65,23 @@ export function EmptyState({
             width={compact ? 100 : 160}
           />
         ) : (
-          <View className={cn('h-16 w-16 items-center justify-center rounded-full', toneBg[tone])}>
-            <Icon name={icon} size={28} color={toneFg[tone]} />
+          <View
+            className={cn(
+              'items-center justify-center rounded-full',
+              compact ? 'h-16 w-16' : 'h-[88px] w-[88px]',
+              toneBg[tone],
+            )}
+          >
+            <Icon name={icon} size={compact ? 28 : 42} color={toneFg[tone]} />
           </View>
         ))}
-      <Heading size="sm" className="text-center font-semibold text-[16px] leading-[22px] text-text">
+      <Heading
+        size="sm"
+        className={cn(
+          'text-center font-display text-text',
+          compact ? 'text-[18px] leading-6' : 'text-[22px] leading-7',
+        )}
+      >
         {title}
       </Heading>
       {body ? (

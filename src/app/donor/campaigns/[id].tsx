@@ -38,6 +38,7 @@ export default function CampaignDetail() {
         campaign.data ? (
           <Button
             title={t('donor.donateNow')}
+            variant="cta"
             leadingIcon="heart"
             onPress={donate}
             testID="donate-now"

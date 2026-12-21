@@ -17,7 +17,7 @@ export interface SectionHeaderProps {
 export function SectionHeader({ title, action, className }: SectionHeaderProps) {
   return (
     <View className={cn('flex-row items-center justify-between gap-2', className)}>
-      <Heading size="sm" className="flex-1 font-semibold text-[16px] leading-[22px] text-text">
+      <Heading size="sm" className="flex-1 font-display text-[18px] leading-6 text-text">
         {title}
       </Heading>
       {action ? (
@@ -28,9 +28,9 @@ export function SectionHeader({ title, action, className }: SectionHeaderProps) 
           accessibilityLabel={`${action.label}: ${title}`}
           onPress={action.onPress}
           hitSlop={8}
-          className="min-h-11 px-0"
+          className="min-h-12 px-0"
         >
-          <ButtonText className="font-medium text-[13px] leading-[18px] text-primary">
+          <ButtonText className="font-semibold text-[15px] leading-5 text-primary-dark">
             {action.label}
           </ButtonText>
         </GSButton>

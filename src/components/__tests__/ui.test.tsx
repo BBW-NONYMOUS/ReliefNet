@@ -10,8 +10,11 @@ describe('StatusBadge', () => {
   });
 
   it('maps backend statuses to badge variants', async () => {
-    expect(toBadgeStatus('pledged')).toBe('Pending');
-    expect(toBadgeStatus('Received')).toBe('Verified');
+    expect(toBadgeStatus('pending')).toBe('Pending');
+    expect(toBadgeStatus('pledged')).toBe('Ongoing');
+    expect(toBadgeStatus('approved')).toBe('Verified');
+    // "Received" is always green.
+    expect(toBadgeStatus('Received')).toBe('Completed');
     expect(toBadgeStatus('Distributing')).toBe('Ongoing');
     expect(toBadgeStatus('completed')).toBe('Completed');
     expect(toBadgeStatus('something-new')).toBe('Waiting');

@@ -15,7 +15,7 @@ export interface CardProps extends ViewProps {
   children: ReactNode;
 }
 
-/** gluestack-ui Card surface (12px radius, 1px border, soft shadow). Pressable cards get the 0.97 press scale. */
+/** gluestack-ui Card surface: flat, 12px radius, 1px border, no shadow. Pressable cards get the 0.97 press scale. */
 export function Card({
   variant = 'default',
   onPress,
@@ -26,7 +26,7 @@ export function Card({
 }: CardProps) {
   const cls = cardStyle({
     size: 'sm',
-    class: cn('gap-2.5 p-4', variant === 'flat' && 'border-0 bg-muted shadow-none', className),
+    class: cn('gap-3 p-4', variant === 'flat' && 'border-0 bg-muted', className),
   });
   if (onPress) {
     return (

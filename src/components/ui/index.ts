@@ -6,6 +6,7 @@ export { Chip, ChipGroup, type ChipOption } from './Chip';
 export { CountField, type CountFieldProps } from './CountField';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Icon, type IconName } from './Icon';
+export { ListGroup, ListRow, type ListRowProps } from './ListGroup';
 export { ListItem, type IconTint } from './ListItem';
 export { OptionCard } from './OptionCard';
 export { PressableScale } from './PressableScale';

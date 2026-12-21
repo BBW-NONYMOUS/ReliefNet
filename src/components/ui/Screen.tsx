@@ -13,6 +13,12 @@ import { colors } from '@/theme/tokens';
 
 export interface ScreenProps {
   header?: ReactNode;
+  /**
+   * Edge-to-edge band that scrolls with the content and runs under the status
+   * bar (BrandHeader). The first child overlaps its lower edge by `heroOverlap`.
+   */
+  hero?: ReactNode;
+  heroOverlap?: number;
   /** Sticky action bar pinned above the home indicator. */
   footer?: ReactNode;
   children: ReactNode;
@@ -33,6 +39,8 @@ export interface ScreenProps {
 /** Safe-area-aware page: header, scrolling content with pull-to-refresh, sticky footer. */
 export function Screen({
   header,
+  hero,
+  heroOverlap = 56,
   footer,
   children,
   scroll = true,
@@ -53,14 +61,14 @@ export function Screen({
       testID={testID}
       behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined}
       className={cn('flex-1', tone === 'primary' ? 'bg-primary' : 'bg-bg')}
-      style={{ paddingTop: insets.top }}
+      style={{ paddingTop: hero ? 0 : insets.top }}
     >
       {header}
       {scroll ? (
         <ScrollView
           ref={scrollRef}
           className="flex-1"
-          contentContainerClassName={cn('gap-4 px-4 pt-1', contentClassName)}
+          contentContainerClassName={hero ? undefined : cn('gap-4 px-4 pt-1', contentClassName)}
           contentContainerStyle={{ paddingBottom: bottomPad }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -69,14 +77,27 @@ export function Screen({
               <RefreshControl
                 refreshing={Boolean(refreshing)}
                 onRefresh={onRefresh}
-                tintColor={colors.primary}
+                tintColor={hero ? colors.inverse : colors.primary}
                 colors={[colors.primary]}
+                progressViewOffset={hero ? insets.top : undefined}
               />
             ) : undefined
           }
           {...scrollProps}
         >
-          {children}
+          {hero ? (
+            <>
+              {hero}
+              <View
+                className={cn('gap-4 px-4', contentClassName)}
+                style={{ marginTop: -heroOverlap }}
+              >
+                {children}
+              </View>
+            </>
+          ) : (
+            children
+          )}
         </ScrollView>
       ) : (
         <View className={cn('flex-1', contentClassName)}>{children}</View>
