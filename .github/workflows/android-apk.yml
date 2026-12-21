@@ -134,7 +134,9 @@ jobs:
       - name: Name the APK
         id: apk
         run: |
-          version=$(node -p "require('./app.json').expo.version")
+          # app.json has comments (Expo allows them), so read it through Expo, not JSON.parse.
+          version=$(npx expo config --type public --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).version))")
+          [ -n "$version" ] || { echo "::error::Could not read the app version"; exit 1; }
           name="reliefnet-${version}-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
           mv android/app/build/outputs/apk/release/app-release.apk "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
