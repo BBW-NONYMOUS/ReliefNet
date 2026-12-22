@@ -8,11 +8,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * Never put provider secrets here: everything in `extra` ships inside the app.
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const googleMapsApiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
-  const plugins = [...(config.plugins ?? [])];
-  if (googleMapsApiKey) {
-    plugins.push(['react-native-maps', { androidGoogleMapsApiKey: googleMapsApiKey }]);
-  }
+  // Maps: MapLibre with OpenFreeMap tiles (no API key needed).
+  const plugins = [...(config.plugins ?? []), '@maplibre/maplibre-react-native'];
 
   // CI sets this to the run number so every APK installs over the previous one.
   const versionCode = Number(process.env.ANDROID_VERSION_CODE) || config.android?.versionCode;
@@ -30,9 +27,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // OSRM-compatible routing server for in-app evacuation routes. Empty →
       // the public OSRM demo (development only); self-host for production.
       routingUrl: process.env.ROUTING_URL ?? '',
-      // Android needs a Google Maps key outside Expo Go; without it we show the
-      // static map illustration and coordinates instead of a blank grey map.
-      mapsEnabled: Boolean(googleMapsApiKey) || process.env.EXPO_PUBLIC_FORCE_MAPS === '1',
       eas: { projectId: process.env.EAS_PROJECT_ID ?? config.extra?.eas?.projectId },
     },
   };

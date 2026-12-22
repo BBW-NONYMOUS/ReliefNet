@@ -121,6 +121,8 @@ export default function Evacuation() {
               testID="evacuation-map"
             />
 
+{/* CTF condition for the connected user */}
+
             <LocationNotice state={live} />
 
             {selected ? (

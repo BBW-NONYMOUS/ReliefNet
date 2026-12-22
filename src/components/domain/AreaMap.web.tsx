@@ -8,7 +8,7 @@ import type { AreaMapProps } from './AreaMap';
 
 export type { AreaMapProps, MapPoint, MapPointKind } from './AreaMap';
 
-/** react-native-maps has no web build; the list under the map still works. */
+/** The native MapLibre map is mobile-only; web shows the illustration. */
 export function AreaMap({ testID }: AreaMapProps) {
   return (
     <View className="flex-1 gap-2 px-4" testID={testID}>

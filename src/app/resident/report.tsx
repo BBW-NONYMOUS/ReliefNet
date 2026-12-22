@@ -1,21 +1,30 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { ActivityIndicator, Linking, Pressable, ScrollView, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/domain';
-import { LocationPicker } from '@/components/domain/LocationPicker';
+import { AreaMap } from '@/components/domain/AreaMap';
 import {
   Button,
-  Card,
   ChipGroup,
   ControlledSelectField,
   ControlledTextField,
   FieldLabel,
+  FloatingPanel,
+  FrostedSurface,
   Icon,
-  Screen,
   Sheet,
   Text,
   toast,
@@ -23,6 +32,12 @@ import {
 import { dialog } from '@/components/ui/dialogStore';
 import { useUserPlace } from '@/features/auth/hooks';
 import { useUser } from '@/features/auth/store';
+import {
+  LocationTracker,
+  SelectedPinCard,
+  useAreaMap,
+  type TrackedLocation,
+} from '@/features/resident/AreaMapCards';
 import { useResidentDrafts } from '@/features/resident/drafts';
 import { useSubmitIncident } from '@/features/resident/hooks';
 import { reportSchema, type ReportForm } from '@/features/resident/schemas';
@@ -34,10 +49,16 @@ import { deletePhoto, MAX_PHOTOS, pickPhotos, takePhoto, type PickResult } from 
 import { getPermissionStatus, locateOnce } from '@/services/location';
 import { INCIDENT_TYPES } from '@/types/domain';
 
-const MANILA = { lat: 14.5995, lng: 120.9842 };
-
+/**
+ * Report an incident over a full-screen map of the resident's area (alerts,
+ * evacuation centres, their past reports). Tap the map or drag the pin to mark
+ * the affected spot; the form floats over the map in a frosted panel that
+ * opens upward for the type, photos and details.
+ */
 export default function ReportIncident() {
   const { t } = useT();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const user = useUser();
   const { barangay } = useUserPlace();
   const draft = useResidentDrafts((s) => s.report);
@@ -47,6 +68,13 @@ export default function ReportIncident() {
   const [locating, setLocating] = useState(false);
   const [rationaleOpen, setRationaleOpen] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [tracked, setTracked] = useState<TrackedLocation | null>(null);
+  const me = tracked?.status === 'ok' ? tracked.coords : null;
+  const area = useAreaMap(me);
+  const [expanded, setExpanded] = useState(false);
+  const [headerH, setHeaderH] = useState(insets.top + 56);
+  const [panelH, setPanelH] = useState(200);
+  const bottomOffset = Math.max(insets.bottom, 12);
 
   const {
     control,
@@ -91,14 +119,28 @@ export default function ReportIncident() {
   const photos = (values.photos ?? []) as ReportForm['photos'];
   const coords =
     values.lat != null && values.lng != null ? { lat: values.lat, lng: values.lng } : null;
-  const center = barangay?.evacuationCenters[0]
-    ? { lat: barangay.evacuationCenters[0].lat, lng: barangay.evacuationCenters[0].lng }
-    : MANILA;
+  const firstCenter = barangay?.evacuationCenters[0];
+  const center = firstCenter ? { lat: firstCenter.lat, lng: firstCenter.lng } : undefined;
 
   const purokOptions = useMemo(
     () => (barangay?.puroks ?? []).map((p) => ({ value: p.id, label: p.name })),
     [barangay],
   );
+
+  const setPin = (c: { lat: number; lng: number }) => {
+    setValue('lat', c.lat);
+    setValue('lng', c.lng);
+  };
+
+  // A tapped map pin shows its card above the collapsed panel; opening the form hides it.
+  const selectPin = (id: string | null) => {
+    area.setSelectedId(id);
+    if (id) setExpanded(false);
+  };
+  const changeExpanded = (open: boolean) => {
+    setExpanded(open);
+    if (open) area.setSelectedId(null);
+  };
 
   const addPhotos = async (source: 'camera' | 'library') => {
     const remaining = MAX_PHOTOS - photos.length;
@@ -148,10 +190,11 @@ export default function ReportIncident() {
     try {
       const res = await locateOnce();
       if (res.status === 'ok') {
-        setValue('lat', res.coords.lat);
-        setValue('lng', res.coords.lng);
+        setPin(res.coords);
         if (res.label && !getValues('locationLabel'))
           setValue('locationLabel', res.label, { shouldValidate: true });
+        // Show where the pin landed.
+        setExpanded(false);
       } else if (res.status === 'denied') {
         dialog.show({
           kind: 'warning',
@@ -184,200 +227,283 @@ export default function ReportIncident() {
     }
   };
 
-  const onSubmit = handleSubmit((form) => {
-    submit.mutate(
-      {
-        type: form.type,
-        description: form.description,
-        lat: form.lat,
-        lng: form.lng,
-        locationLabel: form.locationLabel,
-        purokId: form.purokId,
-        householdsAffected: form.householdsAffected,
-        photos: form.photos,
-        // eslint-disable-next-line react-hooks/purity -- runs on submit, not during render
-        clientRef: `inc_${user?.id}_${Date.now()}`,
-      },
-      {
-        onSuccess: (outcome) => {
-          clearDraft();
-          if (outcome === 'queued')
-            dialog.reminder(t('resident.savedOffline'), t('resident.waitingBody'));
-          else toast.success(t('resident.reportSent'));
-          router.dismissTo({ pathname: '/resident/requests', params: { tab: 'incidents' } });
+  const onSubmit = handleSubmit(
+    (form) => {
+      submit.mutate(
+        {
+          type: form.type,
+          description: form.description,
+          lat: form.lat,
+          lng: form.lng,
+          locationLabel: form.locationLabel,
+          purokId: form.purokId,
+          householdsAffected: form.householdsAffected,
+          photos: form.photos,
+          // eslint-disable-next-line react-hooks/purity -- runs on submit, not during render
+          clientRef: `inc_${user?.id}_${Date.now()}`,
         },
-        onError: (e) => {
-          if (!applyFieldErrors(e, setError, { locationLabel: 'locationLabel' })) {
-            dialog.error(t('common.errorTitle'), e instanceof ApiError ? e.message : undefined);
-          }
+        {
+          onSuccess: (outcome) => {
+            clearDraft();
+            if (outcome === 'queued')
+              dialog.reminder(t('resident.savedOffline'), t('resident.waitingBody'));
+            else toast.success(t('resident.reportSent'));
+            router.dismissTo({ pathname: '/resident/requests', params: { tab: 'incidents' } });
+          },
+          onError: (e) => {
+            if (applyFieldErrors(e, setError, { locationLabel: 'locationLabel' })) {
+              changeExpanded(true);
+            } else {
+              dialog.error(t('common.errorTitle'), e instanceof ApiError ? e.message : undefined);
+            }
+          },
         },
-      },
-    );
-  });
+      );
+    },
+    // Missing type or details: open the form so the errors are visible.
+    () => changeExpanded(true),
+  );
 
   return (
-    <Screen
-      header={<AppHeader title={t('resident.reportTitle')} />}
-      footer={
-        <Button
-          title={t('resident.submitReport')}
-          variant="danger"
-          leadingIcon="alert"
-          loading={submit.isPending}
-          onPress={onSubmit}
-          testID="report-submit"
-        />
-      }
-      testID="report-screen"
-    >
-      <Controller
-        control={control}
-        name="type"
-        render={({ field, fieldState }) => (
-          <ChipGroup
-            label={t('resident.incidentTypeLabel')}
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
-            options={INCIDENT_TYPES.map((type) => ({
-              value: type,
-              label: incidentTypeLabel(type),
-              icon: incidentIcon[type],
-            }))}
-            testID="report-type"
-          />
-        )}
+    <View className="flex-1 bg-bg" testID="report-screen">
+      {/* GPS watcher for the blue dot and distances; it never prompts by itself. */}
+      {focused ? <LocationTracker onChange={setTracked} /> : null}
+
+      <AreaMap
+        points={area.points}
+        selectedId={area.selectedId}
+        onSelect={selectPin}
+        userLocation={me}
+        route={area.route}
+        draftPin={coords}
+        onDraftPinChange={setPin}
+        fallbackCenter={center}
+        insets={{ top: headerH, bottom: panelH + bottomOffset }}
+        testID="report-map"
       />
 
-      <View className="gap-2">
-        <FieldLabel>{t('resident.photosLabel', { max: MAX_PHOTOS })}</FieldLabel>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="-mx-4"
-          contentContainerClassName="gap-2.5 px-4"
-        >
-          {photos.length < MAX_PHOTOS ? (
-            <>
-              <PhotoTile
-                icon="camera"
-                label={t('resident.camera')}
-                onPress={() => addPhotos('camera')}
-                busy={photoBusy}
-                testID="report-camera"
+      <View
+        pointerEvents="box-none"
+        className="absolute left-0 right-0 top-0"
+        style={{ paddingTop: insets.top }}
+        onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)}
+      >
+        <FrostedSurface />
+        <AppHeader title={t('resident.reportTitle')} />
+      </View>
+
+      <KeyboardAvoidingView
+        behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="box-none"
+      >
+        <FloatingPanel
+          expanded={expanded}
+          onExpandedChange={changeExpanded}
+          expandLabel={t('resident.reportShowDetails')}
+          collapseLabel={t('resident.reportShowMap')}
+          topOffset={headerH + 8}
+          bottomOffset={bottomOffset}
+          onCollapsedHeight={setPanelH}
+          above={
+            area.selection ? (
+              <SelectedPinCard
+                selection={area.selection}
+                me={me}
+                route={area.route}
+                routeLoading={area.routeLoading}
+                onClose={() => area.setSelectedId(null)}
               />
-              <PhotoTile
-                icon="images"
-                label={t('resident.library')}
-                onPress={() => addPhotos('library')}
-                busy={photoBusy}
-                testID="report-library"
+            ) : null
+          }
+          header={
+            <View className="gap-1.5 px-4 pb-3">
+              <View className="flex-row items-center gap-2">
+                <Icon name="pin" size={20} color="danger" />
+                <View className="flex-1">
+                  <Text variant="body" weight="semibold">
+                    {t('resident.affectedArea')}
+                  </Text>
+                  <Text
+                    variant="label"
+                    tone="secondary"
+                    numberOfLines={1}
+                    selectable
+                    style={{ fontVariant: ['tabular-nums'] }}
+                    testID="report-coords"
+                  >
+                    {coords
+                      ? t('resident.coords', {
+                          lat: coords.lat.toFixed(5),
+                          lng: coords.lng.toFixed(5),
+                        })
+                      : t('resident.noCoords')}
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onUseGps}
+                  disabled={locating}
+                  className="min-h-11 flex-row items-center gap-1.5 px-1"
+                  testID="report-gps"
+                >
+                  {locating ? (
+                    <ActivityIndicator size="small" />
+                  ) : (
+                    <Icon name="locate" size={16} color="primary" />
+                  )}
+                  <Text variant="footnote" weight="semibold" tone="primary">
+                    {locating ? t('resident.locating') : t('resident.useGps')}
+                  </Text>
+                </Pressable>
+              </View>
+              <Text variant="label" tone="secondary">
+                {t('resident.dragPin')}
+              </Text>
+            </View>
+          }
+          footer={
+            <>
+              {expanded ? null : (
+                <Button
+                  title={t('resident.addDetails')}
+                  variant="secondary"
+                  className="flex-1"
+                  onPress={() => changeExpanded(true)}
+                  testID="report-add-details"
+                />
+              )}
+              <Button
+                title={t('resident.submitReport')}
+                variant="danger"
+                leadingIcon="alert"
+                loading={submit.isPending}
+                onPress={onSubmit}
+                className="flex-1"
+                testID="report-submit"
               />
             </>
-          ) : null}
-          {photos.map((p, i) => (
-            <View
-              key={p.uri}
-              className="h-[100px] w-[100px] overflow-hidden rounded-input bg-muted"
-            >
-              <Image
-                source={{ uri: p.uri }}
-                style={{ width: 100, height: 100 }}
-                contentFit="cover"
-                accessibilityLabel={t('resident.photoAlt', { n: i + 1 })}
+          }
+          testID="report-panel"
+        >
+          <Controller
+            control={control}
+            name="type"
+            render={({ field, fieldState }) => (
+              <ChipGroup
+                label={t('resident.incidentTypeLabel')}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+                options={INCIDENT_TYPES.map((type) => ({
+                  value: type,
+                  label: incidentTypeLabel(type),
+                  icon: incidentIcon[type],
+                }))}
+                testID="report-type"
               />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('resident.removePhoto', { n: i + 1 })}
-                onPress={() => removePhoto(p.uri)}
-                hitSlop={6}
-                className="absolute right-1 top-1 h-8 w-8 items-center justify-center rounded-full bg-black/60"
-              >
-                <Icon name="close" size={16} color="inverse" strokeWidth={2.5} />
-              </Pressable>
-            </View>
-          ))}
-        </ScrollView>
-        {errors.photos?.message ? (
-          <Text
-            variant="caption"
-            tone="danger"
-            accessibilityRole="alert"
-            testID="report-photos-error"
-          >
-            {errors.photos.message}
-          </Text>
-        ) : null}
-      </View>
-
-      <Card className="gap-3">
-        <View className="flex-row items-center gap-2">
-          <Icon name="pin" size={20} color="danger" />
-          <Text variant="body" weight="semibold" className="flex-1">
-            {t('resident.affectedArea')}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={onUseGps}
-            disabled={locating}
-            className="min-h-11 flex-row items-center gap-1.5 px-1"
-            testID="report-gps"
-          >
-            {locating ? (
-              <ActivityIndicator size="small" />
-            ) : (
-              <Icon name="locate" size={16} color="primary" />
             )}
-            <Text variant="footnote" weight="semibold" tone="primary">
-              {locating ? t('resident.locating') : t('resident.useGps')}
-            </Text>
-          </Pressable>
-        </View>
-        <LocationPicker
-          value={coords}
-          fallbackCenter={center}
-          onChange={(c) => {
-            setValue('lat', c.lat);
-            setValue('lng', c.lng);
-          }}
-        />
-        <ControlledTextField
-          control={control}
-          name="locationLabel"
-          label={t('resident.specificLocation')}
-          placeholder={t('resident.specificLocationPlaceholder')}
-          testID="report-location"
-        />
-      </Card>
+          />
 
-      <View className="flex-row gap-3">
-        <ControlledSelectField
-          control={control}
-          name="purokId"
-          label={t('common.purok')}
-          options={purokOptions}
-          className="flex-1"
-        />
-        <ControlledTextField
-          control={control}
-          name="householdsAffected"
-          numeric
-          label={t('resident.householdsAffected')}
-          placeholder={t('resident.householdsPlaceholder')}
-          className="flex-1"
-          testID="report-households"
-        />
-      </View>
+          <View className="gap-2">
+            <FieldLabel>{t('resident.photosLabel', { max: MAX_PHOTOS })}</FieldLabel>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="-mx-4"
+              contentContainerClassName="gap-2.5 px-4"
+            >
+              {photos.length < MAX_PHOTOS ? (
+                <>
+                  <PhotoTile
+                    icon="camera"
+                    label={t('resident.camera')}
+                    onPress={() => addPhotos('camera')}
+                    busy={photoBusy}
+                    testID="report-camera"
+                  />
+                  <PhotoTile
+                    icon="images"
+                    label={t('resident.library')}
+                    onPress={() => addPhotos('library')}
+                    busy={photoBusy}
+                    testID="report-library"
+                  />
+                </>
+              ) : null}
+              {photos.map((p, i) => (
+                <View
+                  key={p.uri}
+                  className="h-[100px] w-[100px] overflow-hidden rounded-input bg-muted"
+                >
+                  <Image
+                    source={{ uri: p.uri }}
+                    style={{ width: 100, height: 100 }}
+                    contentFit="cover"
+                    accessibilityLabel={t('resident.photoAlt', { n: i + 1 })}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('resident.removePhoto', { n: i + 1 })}
+                    onPress={() => removePhoto(p.uri)}
+                    hitSlop={6}
+                    className="absolute right-1 top-1 h-8 w-8 items-center justify-center rounded-full bg-black/60"
+                  >
+                    <Icon name="close" size={16} color="inverse" strokeWidth={2.5} />
+                  </Pressable>
+                </View>
+              ))}
+            </ScrollView>
+            {errors.photos?.message ? (
+              <Text
+                variant="caption"
+                tone="danger"
+                accessibilityRole="alert"
+                testID="report-photos-error"
+              >
+                {errors.photos.message}
+              </Text>
+            ) : null}
+          </View>
 
-      <ControlledTextField
-        control={control}
-        name="description"
-        label={t('resident.description')}
-        placeholder={t('resident.descriptionPlaceholder')}
-        multiline
-        maxLength={2000}
-        testID="report-description"
-      />
+          <ControlledTextField
+            control={control}
+            name="locationLabel"
+            label={t('resident.specificLocation')}
+            placeholder={t('resident.specificLocationPlaceholder')}
+            testID="report-location"
+          />
+
+          <View className="flex-row gap-3">
+            <ControlledSelectField
+              control={control}
+              name="purokId"
+              label={t('common.purok')}
+              options={purokOptions}
+              className="flex-1"
+            />
+            <ControlledTextField
+              control={control}
+              name="householdsAffected"
+              numeric
+              label={t('resident.householdsAffected')}
+              placeholder={t('resident.householdsPlaceholder')}
+              className="flex-1"
+              testID="report-households"
+            />
+          </View>
+
+          <ControlledTextField
+            control={control}
+            name="description"
+            label={t('resident.description')}
+            placeholder={t('resident.descriptionPlaceholder')}
+            multiline
+            maxLength={2000}
+            testID="report-description"
+          />
+        </FloatingPanel>
+      </KeyboardAvoidingView>
 
       <Sheet
         visible={rationaleOpen}
@@ -400,7 +526,7 @@ export default function ReportIncident() {
           </Text>
         </View>
       </Sheet>
-    </Screen>
+    </View>
   );
 }
 

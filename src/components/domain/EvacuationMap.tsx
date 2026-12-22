@@ -1,13 +1,12 @@
+import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import { useEffect, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 
-import { MapIllustration } from '@/components/illustrations';
 import { AssetImage } from '@/components/illustrations/AssetImage';
-import { Icon, Text } from '@/components/ui';
+import { Icon } from '@/components/ui';
 import { t } from '@/i18n';
-import { env } from '@/lib/env';
-import { colors } from '@/theme/tokens';
+
+import { MAP_STYLE_URL, RouteLine, UserDot, boundsOf, toLngLat } from './openFreeMap';
 
 import type { Coords } from '@/services/location';
 import type { Route } from '@/services/routing';
@@ -26,11 +25,11 @@ export interface EvacuationMapProps {
 }
 
 const FIT_PADDING = { top: 56, right: 40, bottom: 40, left: 40 };
+const DEFAULT_CENTER: Coords = { lat: 6.5, lng: 124.4 };
 
 /**
- * Real map of the barangay's evacuation centres with the resident's position
- * and the road route to the selected centre. Falls back to the illustration on
- * Android builds without a Google Maps key (see env.mapsEnabled).
+ * OpenFreeMap map of the barangay's evacuation centres with the resident's
+ * position and the road route to the selected centre.
  */
 export function EvacuationMap({
   centers,
@@ -41,52 +40,32 @@ export function EvacuationMap({
   height = 280,
   testID,
 }: EvacuationMapProps) {
-  const map = useRef<MapView>(null);
+  const camera = useRef<CameraRef>(null);
   const ready = useRef(false);
 
   const fit = () => {
-    if (!ready.current || !map.current) return;
-    const pts: Coords[] = route?.coords ?? [];
+    if (!ready.current || !camera.current) return;
+    const pts: Coords[] = route?.coords.length ? [...route.coords] : [];
     if (!pts.length) {
       if (userLocation) pts.push(userLocation);
       const selected = centers.find((c) => c.id === selectedId);
       if (selected) pts.push({ lat: selected.lat, lng: selected.lng });
       else centers.forEach((c) => pts.push({ lat: c.lat, lng: c.lng }));
     }
-    const only = pts.length === 1 ? pts[0] : undefined;
-    if (only) {
-      map.current.animateToRegion(
-        { latitude: only.lat, longitude: only.lng, latitudeDelta: 0.01, longitudeDelta: 0.01 },
-        400,
-      );
+    if (pts.length === 1) {
+      camera.current.flyTo({ center: toLngLat(pts[0]!), zoom: 15, duration: 400 });
       return;
     }
-    if (pts.length === 0) return;
-    map.current.fitToCoordinates(
-      pts.map((p) => ({ latitude: p.lat, longitude: p.lng })),
-      { edgePadding: FIT_PADDING, animated: true },
-    );
+    const bounds = boundsOf(pts);
+    if (bounds) camera.current.fitBounds(bounds, { padding: FIT_PADDING, duration: 500 });
   };
 
   // Re-frame whenever the route or the selection changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(fit, [route, selectedId, userLocation?.lat, userLocation?.lng, centers.length]);
 
-  if (!env.mapsEnabled) {
-    return (
-      <View className="gap-2" testID={testID}>
-        <View style={{ height }} className="overflow-hidden rounded-card bg-muted">
-          <MapIllustration />
-        </View>
-        <Text variant="label" tone="secondary">
-          {t('resident.mapUnavailable')}
-        </Text>
-      </View>
-    );
-  }
-
   const first = centers[0];
-  const initial = userLocation ?? (first ? { lat: first.lat, lng: first.lng } : null);
+  const initial = userLocation ?? (first ? { lat: first.lat, lng: first.lng } : DEFAULT_CENTER);
 
   return (
     <View
@@ -94,67 +73,32 @@ export function EvacuationMap({
       className="overflow-hidden rounded-card border border-border bg-muted"
       testID={testID}
     >
-      <MapView
-        ref={map}
-        provider={process.env.EXPO_OS === 'android' ? PROVIDER_GOOGLE : undefined}
+      <Map
         style={{ flex: 1 }}
-        initialRegion={
-          initial
-            ? {
-                latitude: initial.lat,
-                longitude: initial.lng,
-                latitudeDelta: 0.02,
-                longitudeDelta: 0.02,
-              }
-            : undefined
-        }
-        onMapReady={() => {
+        mapStyle={MAP_STYLE_URL}
+        logo={false}
+        compass
+        scaleBar
+        onDidFinishLoadingMap={() => {
           ready.current = true;
           fit();
         }}
-        showsUserLocation
-        showsMyLocationButton={false}
-        showsCompass
-        showsScale
-        loadingEnabled
-        loadingIndicatorColor={colors.primary}
-        toolbarEnabled={false}
-        moveOnMarkerPress={false}
         accessibilityLabel={t('resident.evacuationMapLabel')}
       >
-        {route && route.coords.length >= 2 ? (
-          <>
-            {/* White casing under the line keeps it readable over any map style. */}
-            <Polyline
-              coordinates={route.coords.map((c) => ({ latitude: c.lat, longitude: c.lng }))}
-              strokeColor="rgba(255,255,255,0.9)"
-              strokeWidth={9}
-              lineJoin="round"
-              lineCap="round"
-              zIndex={1}
-            />
-            <Polyline
-              coordinates={route.coords.map((c) => ({ latitude: c.lat, longitude: c.lng }))}
-              strokeColor={route.source === 'road' ? colors.primary : colors['text-secondary']}
-              strokeWidth={5}
-              lineJoin="round"
-              lineCap="round"
-              lineDashPattern={route.source === 'road' ? undefined : [12, 10]}
-              zIndex={2}
-            />
-          </>
-        ) : null}
+        <Camera
+          ref={camera}
+          initialViewState={{ center: toLngLat(initial), zoom: userLocation || first ? 14 : 9 }}
+        />
+        <RouteLine route={route} />
+        <UserDot at={userLocation} />
         {centers.map((c) => {
           const selected = c.id === selectedId;
           return (
             <Marker
               key={c.id}
-              identifier={c.id}
-              coordinate={{ latitude: c.lat, longitude: c.lng }}
-              title={c.name}
-              description={c.address}
-              anchor={{ x: 0.5, y: 1 }}
-              zIndex={selected ? 10 : 5}
+              id={`center-${c.id}`}
+              lngLat={[c.lng, c.lat]}
+              anchor="bottom"
               onPress={() => onSelect(c.id)}
               accessibilityLabel={c.name}
             >
@@ -166,7 +110,7 @@ export function EvacuationMap({
             </Marker>
           );
         })}
-      </MapView>
+      </Map>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('resident.recenter')}

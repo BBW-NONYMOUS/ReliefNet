@@ -330,7 +330,10 @@ const en = {
     allowLocation: 'Allow location',
     notNow: 'Not now',
     locationDenied: 'Location is off. Drag the pin or type the location instead.',
-    dragPin: 'Tap the map or drag the pin to the exact spot.',
+    addDetails: 'Add details',
+    reportShowDetails: 'Show report details',
+    reportShowMap: 'Show the map',
+    dragPin: 'Tap the map to move the pin to the exact spot.',
     mapUnavailable:
       'Map preview needs a Google Maps key on Android. Your GPS coordinates are still attached.',
     coords: '{{lat}}, {{lng}}',
