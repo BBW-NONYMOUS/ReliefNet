@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { AppHeader } from '@/components/domain';
-import { VStack } from '@/components/gluestack/vstack';
 import {
   ListItem,
   QueryView,
@@ -58,10 +58,10 @@ export default function MyRequests() {
         <QueryView
           query={requests}
           loading={
-            <VStack space="md">
+            <View className="gap-3">
               <Skeleton height={280} radius={12} />
               <SkeletonRow />
-            </VStack>
+            </View>
           }
           isEmpty={(d) => d.length === 0}
           empty={{
@@ -109,10 +109,10 @@ export default function MyRequests() {
         <QueryView
           query={incidents}
           loading={
-            <VStack space="md">
+            <View className="gap-3">
               <SkeletonRow />
               <SkeletonRow />
-            </VStack>
+            </View>
           }
           isEmpty={(d) => d.length === 0}
           empty={{

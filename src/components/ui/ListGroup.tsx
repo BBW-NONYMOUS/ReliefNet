@@ -1,7 +1,8 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
+import { colors } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -14,25 +15,31 @@ export interface ListGroupProps {
   testID?: string;
 }
 
-/** Rows stacked in one flat card with hairline dividers, under an optional section label. */
+/**
+ * Settings group in the Reacticx profile-settings-v3 style: an uppercase
+ * section label over one smooth-cornered card (iOS continuous curve) whose rows
+ * are split by hairlines inset past the icon tile.
+ */
 export function ListGroup({ title, children, className, testID }: ListGroupProps) {
   const rows = Children.toArray(children).filter(isValidElement) as ReactElement[];
   return (
-    <View className={cn('gap-2', className)} testID={testID}>
+    <View className={cn('gap-2.5', className)} testID={testID}>
       {title ? (
         <Text
-          variant="label"
-          weight="bold"
-          className="mx-1 uppercase tracking-wider text-text-secondary"
+          variant="caption"
+          weight="medium"
+          tone="secondary"
+          className="ml-1 uppercase tracking-[0.9px]"
           accessibilityRole="header"
         >
           {title}
         </Text>
       ) : null}
-      <View className="overflow-hidden rounded-card border border-border bg-card">
+      <View style={styles.card}>
         {rows.map((row, i) => (
-          <View key={row.key ?? i} className={cn(i < rows.length - 1 && 'border-b border-muted')}>
+          <View key={row.key ?? i}>
             {row}
+            {i < rows.length - 1 ? <View style={styles.separator} /> : null}
           </View>
         ))}
       </View>
@@ -56,7 +63,10 @@ export interface ListRowProps {
   testID?: string;
 }
 
-/** One row of a ListGroup: icon tile, label/hint, value or control, chevron. 56px tall. */
+/**
+ * One row of a ListGroup: tinted squircle icon tile, label/hint, value or
+ * control, chevron. 56px tall; dims while pressed.
+ */
 export function ListRow({
   label,
   hint,
@@ -72,13 +82,11 @@ export function ListRow({
   const body = (
     <>
       {icon ? (
-        danger ? (
-          <Icon name={icon} size={20} color="danger-ink" />
-        ) : (
-          <View className="h-9 w-9 items-center justify-center rounded-[10px] bg-primary-light">
-            <Icon name={icon} size={20} color="primary" />
-          </View>
-        )
+        <View
+          style={[styles.tile, { backgroundColor: danger ? colors['danger-light'] : colors['primary-light'] }]}
+        >
+          <Icon name={icon} size={18} color={danger ? 'danger-ink' : 'primary'} />
+        </View>
       ) : null}
       <View className="flex-1">
         <Text
@@ -97,7 +105,7 @@ export function ListRow({
       {trailing ?? (
         <>
           {value ? (
-            <Text variant="callout" weight="semibold" className="text-primary-dark">
+            <Text variant="footnote" tone="secondary">
               {value}
             </Text>
           ) : null}
@@ -108,12 +116,12 @@ export function ListRow({
               </Text>
             </View>
           ) : null}
-          {onPress && !danger ? <Icon name="chevronRight" size={20} color="border-strong" /> : null}
+          {onPress && !danger ? <Icon name="chevronRight" size={18} color="border-strong" /> : null}
         </>
       )}
     </>
   );
-  const cls = 'min-h-14 flex-row items-center gap-3 px-3.5 py-2';
+  const cls = 'min-h-14 flex-row items-center gap-3.5 px-3.5 py-2';
   return onPress ? (
     <Pressable
       testID={testID}
@@ -130,3 +138,30 @@ export function ListRow({
     </View>
   );
 }
+
+/** Inset = row padding (14) + tile (34) + gap (14). */
+const SEPARATOR_INSET = 62;
+
+const styles = StyleSheet.create({
+  card: {
+    overflow: 'hidden',
+    borderRadius: 20,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: SEPARATOR_INSET,
+    backgroundColor: colors.border,
+  },
+  tile: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

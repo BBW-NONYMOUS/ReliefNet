@@ -2,9 +2,9 @@ import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
 
-import { HStack } from '@/components/gluestack/hstack';
+import { Badge } from '@/components/reusables/badge';
 import { Icon, Text, type IconName } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import { colors } from '@/theme/tokens';
 
 export interface TabSpec {
@@ -66,7 +66,7 @@ export function TabBar({
           }
         }}
         onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
-        className="min-h-12 flex-1 items-center justify-center gap-1 py-1"
+        className="min-h-12 flex-1 items-center justify-center gap-1 rounded-card py-1 active:opacity-70"
       >
         <View
           className={cn(
@@ -81,7 +81,10 @@ export function TabBar({
             strokeWidth={focused ? 2.2 : 2}
           />
           {tab.badge ? (
-            <View className="absolute -top-1 right-1.5 min-w-[18px] rounded-full border-2 border-card bg-danger px-1">
+            <Badge
+              variant="destructive"
+              className="absolute -top-1 right-1.5 min-w-[18px] border-2 border-card bg-danger px-1 py-0"
+            >
               <Text
                 variant="caption"
                 weight="bold"
@@ -91,7 +94,7 @@ export function TabBar({
               >
                 {tab.badge > 9 ? '9+' : tab.badge}
               </Text>
-            </View>
+            </Badge>
           ) : null}
         </View>
         <Text
@@ -108,9 +111,9 @@ export function TabBar({
   };
 
   return (
-    <HStack
+    <View
       accessibilityRole="tablist"
-      className="items-start border-t border-border bg-card px-2 pt-2"
+      className="flex-row items-start border-t border-border bg-card px-2 pt-2 shadow-raised"
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
     >
       {tabs.slice(0, centerAfter).map(renderTab)}
@@ -147,6 +150,6 @@ export function TabBar({
         )}
       </Pressable>
       {tabs.slice(centerAfter).map(renderTab)}
-    </HStack>
+    </View>
   );
 }

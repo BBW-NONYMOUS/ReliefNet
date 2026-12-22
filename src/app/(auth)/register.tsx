@@ -7,8 +7,6 @@ import { Controller, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { AccessibilityInfo, BackHandler, Pressable, View } from 'react-native';
 import { FadeIn, FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 
-import { HStack } from '@/components/gluestack/hstack';
-import { VStack } from '@/components/gluestack/vstack';
 import {
   Button,
   Checkbox,
@@ -314,12 +312,12 @@ export default function Register() {
 
         <AnimatedView key={step} entering={stepEntering} layout={REFLOW}>
           {step === 0 ? (
-            <VStack space="lg" testID="register-step-personal">
+            <View className="gap-4" testID="register-step-personal">
               <Controller
                 control={control}
                 name="role"
                 render={({ field, fieldState }) => (
-                  <VStack space="sm">
+                  <View className="gap-2">
                     <RoleChoice
                       testID="register-role"
                       label={t('auth.registeringAs')}
@@ -359,7 +357,7 @@ export default function Register() {
                         },
                       ]}
                     />
-                  </VStack>
+                  </View>
                 )}
               />
               {role === 'donor' ? (
@@ -469,23 +467,23 @@ export default function Register() {
                 label={t('auth.logIn')}
                 onPress={() => router.replace('/login')}
               />
-            </VStack>
+            </View>
           ) : null}
 
           {step === 1 ? (
-            <VStack space="lg" testID="register-step-location">
+            <View className="gap-4" testID="register-step-location">
               {locationsFailed ? (
                 <View
                   className="gap-3 rounded-input border border-danger bg-danger-light p-4"
                   accessibilityLiveRegion="polite"
                   testID="register-locations-error"
                 >
-                  <HStack space="sm" className="items-start">
+                  <View className="flex-row items-start gap-2">
                     <Icon name="offline" size={20} color="danger" />
                     <Text variant="footnote" className="flex-1 text-danger-ink">
                       {t('auth.locationsError')}
                     </Text>
-                  </HStack>
+                  </View>
                   <Button
                     title={t('common.retry')}
                     variant="secondary"
@@ -660,12 +658,12 @@ export default function Register() {
                   />
                 </AnimatedView>
               ) : null}
-            </VStack>
+            </View>
           ) : null}
 
           {step === 2 ? (
-            <VStack space="lg" testID="register-step-security">
-              <VStack space="sm">
+            <View className="gap-4" testID="register-step-security">
+              <View className="gap-2">
                 <ControlledTextField
                   control={control}
                   name="password"
@@ -684,14 +682,14 @@ export default function Register() {
                 />
                 {strength > 0 ? (
                   <AnimatedView entering={FADE_IN} exiting={FADE_OUT}>
-                    <VStack
-                      space="xs"
+                    <View
+                      className="gap-1"
                       accessible
                       accessibilityLabel={t('auth.strengthLabel', {
                         level: t(`auth.strength.${strengthKey}`),
                       })}
                     >
-                      <HStack space="xs">
+                      <View className="flex-row gap-1">
                         {[1, 2, 3, 4].map((i) => (
                           <View
                             key={i}
@@ -707,17 +705,17 @@ export default function Register() {
                             )}
                           />
                         ))}
-                      </HStack>
+                      </View>
                       <Text
                         variant="label"
                         tone={strength <= 1 ? 'danger' : strength === 2 ? 'warning' : 'success'}
                       >
                         {t('auth.strengthLabel', { level: t(`auth.strength.${strengthKey}`) })}
                       </Text>
-                    </VStack>
+                    </View>
                   </AnimatedView>
                 ) : null}
-              </VStack>
+              </View>
               <ControlledTextField
                 control={control}
                 name="confirmPassword"
@@ -733,12 +731,12 @@ export default function Register() {
               />
 
               <View className="gap-3 rounded-input border border-border bg-bg p-4">
-                <HStack space="sm" className="items-start">
+                <View className="flex-row items-start gap-2">
                   <Icon name="shield" size={20} color="teal" />
                   <Text variant="footnote" tone="secondary" className="flex-1">
                     {isResident ? t('auth.privacySummaryResident') : t('auth.privacySummaryDonor')}
                   </Text>
-                </HStack>
+                </View>
                 {privacyUrl ? (
                   <Pressable
                     accessibilityRole="link"
@@ -772,7 +770,7 @@ export default function Register() {
                   )}
                 />
               </View>
-            </VStack>
+            </View>
           ) : null}
         </AnimatedView>
       </AuthScreen>

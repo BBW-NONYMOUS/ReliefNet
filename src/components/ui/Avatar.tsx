@@ -1,10 +1,11 @@
+import { Text as RNText, View } from 'react-native';
+
 import {
-  Avatar as GSAvatar,
-  AvatarBadge,
-  AvatarFallbackText,
+  Avatar as RNRAvatar,
+  AvatarFallback,
   AvatarImage,
-} from '@/components/gluestack/avatar';
-import { cn } from '@/lib/cn';
+} from '@/components/reusables/avatar';
+import { cn } from '@/lib/utils';
 
 export type AvatarSize = 32 | 44 | 56 | 64;
 
@@ -40,47 +41,52 @@ const gradients = [
 ];
 
 const fontClass = {
-  32: 'text-[12px] leading-4',
-  44: 'text-[15px] leading-[21px]',
-  56: 'text-[18px] leading-6',
+  32: 'font-bold text-[12px] leading-4',
+  44: 'font-bold text-[15px] leading-[21px]',
+  56: 'font-bold text-[18px] leading-6',
   64: 'font-display text-[24px] leading-[30px]',
 } as const;
 
-/** gluestack-ui Avatar with the RELIEFNET initials gradient fallback. */
+/**
+ * React Native Reusables Avatar with the RELIEFNET initials gradient fallback.
+ * The fallback also covers a photo that fails to load.
+ */
 export function Avatar({ name, uri, size = 44, online, ring, className, testID }: AvatarProps) {
   const hash = [...name].reduce((h, c) => h + c.charCodeAt(0), 0);
-  // gluestack takes the first letter of each word; feed it the filtered initials.
-  const fallback = initials(name).split('').join(' ');
   return (
-    <GSAvatar
+    <View
       testID={testID}
       accessible
       accessibilityRole="image"
       accessibilityLabel={name}
-      className={cn('bg-muted', className)}
+      className={cn('relative', className)}
       style={{
         width: size,
         height: size,
-        experimental_backgroundImage: uri ? undefined : gradients[hash % gradients.length],
+        borderRadius: size / 2,
         boxShadow: ring ? '0 0 0 3px rgba(255, 255, 255, 0.35)' : undefined,
       }}
     >
-      {uri ? (
-        <AvatarImage source={{ uri }} alt={name} />
-      ) : (
-        <AvatarFallbackText
-          className={cn('font-bold text-inverse', fontClass[size])}
-          maxFontSizeMultiplier={1.2}
+      <RNRAvatar alt={name} className="size-full bg-muted">
+        {uri ? <AvatarImage source={{ uri }} /> : null}
+        <AvatarFallback
+          style={{ experimental_backgroundImage: gradients[hash % gradients.length] }}
         >
-          {fallback}
-        </AvatarFallbackText>
-      )}
+          <RNText
+            className={cn('text-inverse', fontClass[size])}
+            maxFontSizeMultiplier={1.2}
+            importantForAccessibility="no"
+          >
+            {initials(name)}
+          </RNText>
+        </AvatarFallback>
+      </RNRAvatar>
       {online ? (
-        <AvatarBadge
-          className="border-2 border-card bg-success"
-          style={{ width: size / 4, height: size / 4 }}
+        <View
+          className="absolute bottom-0 right-0 rounded-full border-2 border-card bg-success"
+          style={{ width: size / 4 + 4, height: size / 4 + 4 }}
         />
       ) : null}
-    </GSAvatar>
+    </View>
   );
 }

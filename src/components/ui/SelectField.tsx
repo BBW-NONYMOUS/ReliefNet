@@ -2,18 +2,9 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
-import { ActionsheetItem, ActionsheetItemText } from '@/components/gluestack/actionsheet';
-import {
-  FormControl,
-  FormControlError,
-  FormControlErrorText,
-  FormControlHelper,
-  FormControlHelperText,
-  FormControlLabel,
-  FormControlLabelText,
-} from '@/components/gluestack/form-control';
+import { Label } from '@/components/reusables/label';
 import { t } from '@/i18n';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import { colors } from '@/theme/tokens';
 
 import { Icon } from './Icon';
@@ -50,8 +41,10 @@ export interface SelectFieldProps {
 }
 
 /**
- * gluestack-ui FormControl with an Input-shaped trigger that opens an
- * Actionsheet of options (searchable, with descriptions and a check mark).
+ * React Native Reusables Label with an Input-shaped trigger that opens a bottom
+ * Sheet of options (searchable, with descriptions and a check mark). A sheet
+ * rather than RNR's dropdown Select: long barangay/purok lists need search and
+ * room to scroll on a phone.
  */
 export function SelectField({
   label,
@@ -88,17 +81,15 @@ export function SelectField({
   };
 
   return (
-    <FormControl
-      isInvalid={Boolean(error)}
-      isDisabled={inactive}
-      className={cn('gap-1.5', className)}
-    >
+    <View className={cn('gap-1.5', className)}>
       {label ? (
-        <FormControlLabel className="mb-0">
-          <FormControlLabelText className="font-medium text-[13px] leading-[18px] text-text-secondary">
-            {label}
-          </FormControlLabelText>
-        </FormControlLabel>
+        <Label
+          disabled={inactive}
+          onPress={() => setOpen(true)}
+          className="font-semibold text-[14px] leading-5 text-text-secondary"
+        >
+          {label}
+        </Label>
       ) : null}
       <Pressable
         testID={testID}
@@ -111,7 +102,7 @@ export function SelectField({
         disabled={inactive}
         onPress={() => setOpen(true)}
         className={cn(
-          'min-h-12 flex-row items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-3 active:bg-muted',
+          'min-h-[52px] flex-row items-center gap-2 rounded-input border border-border-strong bg-card px-3.5 py-3 shadow-sm shadow-black/5 active:bg-muted',
           error && 'border-2 border-danger px-[13px]',
           inactive && 'bg-muted',
           triggerClassName,
@@ -132,18 +123,16 @@ export function SelectField({
         )}
       </Pressable>
       {error ? (
-        <FormControlError className="mt-0 items-start gap-1.5" accessibilityLiveRegion="polite">
+        <View className="flex-row items-start gap-1.5" accessibilityLiveRegion="polite">
           <Icon name="info" size={14} color="danger" />
-          <FormControlErrorText className="flex-1 text-[12px] leading-4 text-danger-ink">
+          <Text variant="label" tone="danger" className="flex-1">
             {error}
-          </FormControlErrorText>
-        </FormControlError>
+          </Text>
+        </View>
       ) : helper ? (
-        <FormControlHelper className="mt-0">
-          <FormControlHelperText className="text-[12px] leading-4 text-text-secondary">
-            {helper}
-          </FormControlHelperText>
-        </FormControlHelper>
+        <Text variant="label" tone="secondary">
+          {helper}
+        </Text>
       ) : null}
 
       <Sheet visible={open} onClose={close} title={label ?? placeholder} tall={options.length > 6}>
@@ -170,7 +159,7 @@ export function SelectField({
           renderItem={({ item }) => {
             const isSelected = item.value === value;
             return (
-              <ActionsheetItem
+              <Pressable
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isSelected }}
                 onPress={() => {
@@ -178,19 +167,17 @@ export function SelectField({
                   close();
                 }}
                 className={cn(
-                  'min-h-12 gap-3 rounded-lg px-3 py-3',
-                  isSelected && 'bg-primary-light',
+                  'min-h-12 flex-row items-center gap-3 rounded-input px-3 py-3 active:bg-muted',
+                  isSelected && 'bg-primary-light active:bg-primary-light',
                 )}
               >
                 <View className="flex-1">
-                  <ActionsheetItemText
-                    className={cn(
-                      'text-[15px] leading-[21px] text-text',
-                      isSelected ? 'font-semibold' : 'font-regular',
-                    )}
+                  <Text
+                    tone={isSelected ? 'primary' : 'default'}
+                    weight={isSelected ? 'semibold' : 'regular'}
                   >
                     {item.label}
-                  </ActionsheetItemText>
+                  </Text>
                   {item.description ? (
                     <Text variant="label" tone="secondary">
                       {item.description}
@@ -198,12 +185,12 @@ export function SelectField({
                   ) : null}
                 </View>
                 {isSelected ? <Icon name="check" size={20} color="primary" /> : null}
-              </ActionsheetItem>
+              </Pressable>
             );
           }}
         />
       </Sheet>
-    </FormControl>
+    </View>
   );
 }
 

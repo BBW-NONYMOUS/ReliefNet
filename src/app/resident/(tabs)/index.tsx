@@ -3,8 +3,6 @@ import { FlatList, Pressable, View } from 'react-native';
 
 import { AlertBanner, BrandHeader, CampaignCard, CategoryGrid } from '@/components/domain';
 import { ReliefHero } from '@/components/domain/ReliefHero';
-import { HStack } from '@/components/gluestack/hstack';
-import { VStack } from '@/components/gluestack/vstack';
 import {
   Avatar,
   EmptyState,
@@ -153,7 +151,7 @@ export default function ResidentHome() {
           }}
         >
           {(list) => (
-            <VStack space="md">
+            <View className="gap-3">
               {list.map((a) => (
                 <AlertBanner
                   key={a.id}
@@ -188,7 +186,7 @@ export default function ResidentHome() {
                   ]}
                 />
               ))}
-            </VStack>
+            </View>
           )}
         </QueryView>
       </View>
@@ -226,7 +224,7 @@ export default function ResidentHome() {
         ]}
       />
 
-      <VStack space="md">
+      <View className="gap-3">
         <ReliefHero
           artwork="shelter"
           title={t('visuals.residentTitle')}
@@ -240,10 +238,10 @@ export default function ResidentHome() {
         <QueryView
           query={campaigns}
           loading={
-            <HStack space="md">
+            <View className="flex-row gap-3">
               <SkeletonCard />
               <SkeletonCard />
-            </HStack>
+            </View>
           }
           isEmpty={(d) => d.length === 0}
           empty={{ icon: 'food', compact: true, title: t('resident.noCampaigns') }}
@@ -280,9 +278,9 @@ export default function ResidentHome() {
             />
           )}
         </QueryView>
-      </VStack>
+      </View>
 
-      <VStack space="md">
+      <View className="gap-3">
         <SectionHeader
           title={t('resident.recentActivity')}
           action={{
@@ -311,7 +309,7 @@ export default function ResidentHome() {
         ) : waiting.length === 0 ? (
           <EmptyState icon="list" tone="muted" compact title={t('resident.noActivity')} />
         ) : null}
-      </VStack>
+      </View>
     </Screen>
   );
 }

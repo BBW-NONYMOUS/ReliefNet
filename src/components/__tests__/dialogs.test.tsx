@@ -1,38 +1,24 @@
+import { PortalHost } from '@rn-primitives/portal';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { dialog, useDialogStore } from '@/components/ui/dialogStore';
 import { DialogHost, FeedbackDialog } from '@/components/ui/FeedbackDialog';
 
-// The modal portal is exercised in browser QA; keep the native action tests inline.
-jest.mock('@/components/gluestack/modal', () => {
-  const { View } = jest.requireActual('react-native');
-  return {
-    Modal: ({
-      children,
-      testID,
-      onClose,
-    }: {
-      children: React.ReactNode;
-      testID?: string;
-      onClose: () => void;
-    }) => (
-      <View testID={testID} onAccessibilityEscape={onClose}>
-        {children}
-      </View>
-    ),
-    ModalBackdrop: View,
-    ModalContent: View,
-    ModalBody: View,
-    ModalHeader: View,
-  };
-});
+// The dialog renders through the rn-primitives portal; host it next to the
+// component under test, as the root layout does with <PortalHost />.
+const withHost = (ui: React.ReactElement) => (
+  <>
+    {ui}
+    <PortalHost />
+  </>
+);
 
 beforeEach(() => useDialogStore.setState({ queue: [] }));
 
 it('shows queued messages in order and waits for acknowledgement', async () => {
   dialog.error('Could not send', 'Your request is still saved.');
   dialog.reminder('Saved offline', 'We will retry when you reconnect.');
-  await render(<DialogHost />);
+  await render(withHost(<DialogHost />));
   expect(screen.getByText('Could not send')).toBeTruthy();
   expect(screen.queryByText('Saved offline')).toBeNull();
   await fireEvent.press(screen.getByTestId('feedback-dialog-primary'));
@@ -48,7 +34,7 @@ it('cancels a destructive confirmation without running its action', async () => 
     primary: { label: 'Remove', destructive: true, onPress: remove },
     secondary: { label: 'Keep submission' },
   });
-  await render(<DialogHost />);
+  await render(withHost(<DialogHost />));
   await fireEvent.press(screen.getByRole('button', { name: 'Keep submission' }));
   await waitFor(() => expect(useDialogStore.getState().queue).toHaveLength(0));
   expect(remove).not.toHaveBeenCalled();
@@ -64,13 +50,15 @@ it('runs an async action once and blocks dismissal while waiting', async () => {
   );
   const close = jest.fn();
   await render(
-    <FeedbackDialog
-      visible
-      kind="confirm"
-      title="Sign out?"
-      primary={{ label: 'Sign out', onPress: action }}
-      onClose={close}
-    />,
+    withHost(
+      <FeedbackDialog
+        visible
+        kind="confirm"
+        title="Sign out?"
+        primary={{ label: 'Sign out', onPress: action }}
+        onClose={close}
+      />,
+    ),
   );
   await fireEvent.press(screen.getByTestId('feedback-dialog-primary'));
   await fireEvent.press(screen.getByTestId('feedback-dialog-primary'));
@@ -89,13 +77,15 @@ it('keeps the dialog open and lets the user retry a failed action', async () => 
   const action = jest.fn().mockRejectedValueOnce(new Error('Failed')).mockResolvedValue(undefined);
   const close = jest.fn();
   await render(
-    <FeedbackDialog
-      visible
-      kind="warning"
-      title="Permission needed"
-      primary={{ label: 'Open settings', onPress: action }}
-      onClose={close}
-    />,
+    withHost(
+      <FeedbackDialog
+        visible
+        kind="warning"
+        title="Permission needed"
+        primary={{ label: 'Open settings', onPress: action }}
+        onClose={close}
+      />,
+    ),
   );
   await fireEvent.press(screen.getByTestId('feedback-dialog-primary'));
   expect(
@@ -110,14 +100,16 @@ it('leaves state-driven dialogs to their owning workflow after retry', async () 
   const retry = jest.fn().mockResolvedValue(undefined);
   const close = jest.fn();
   await render(
-    <FeedbackDialog
-      visible
-      closeOnAction={false}
-      kind="error"
-      title="Payment needs attention"
-      primary={{ label: 'Try again', onPress: retry }}
-      onClose={close}
-    />,
+    withHost(
+      <FeedbackDialog
+        visible
+        closeOnAction={false}
+        kind="error"
+        title="Payment needs attention"
+        primary={{ label: 'Try again', onPress: retry }}
+        onClose={close}
+      />,
+    ),
   );
   await fireEvent.press(screen.getByTestId('feedback-dialog-primary'));
   await waitFor(() => expect(retry).toHaveBeenCalledTimes(1));
@@ -127,7 +119,7 @@ it('leaves state-driven dialogs to their owning workflow after retry', async () 
 it('does not offer dismiss controls while a payment is processing', async () => {
   const close = jest.fn();
   await render(
-    <FeedbackDialog visible kind="loading" title="Confirming payment" onClose={close} />,
+    withHost(<FeedbackDialog visible kind="loading" title="Confirming payment" onClose={close} />),
   );
   expect(screen.queryAllByRole('button')).toHaveLength(0);
   await fireEvent(screen.getByTestId('feedback-dialog'), 'accessibilityEscape');

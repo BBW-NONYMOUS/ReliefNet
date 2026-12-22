@@ -5,13 +5,9 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/domain';
-import { Alert, AlertIcon, AlertText } from '@/components/gluestack/alert';
-import { Button as GSButton, ButtonText } from '@/components/gluestack/button';
-import { Heading } from '@/components/gluestack/heading';
-import { HStack } from '@/components/gluestack/hstack';
-import { AlertCircleIcon, BellIcon } from '@/components/gluestack/icon';
-import { VStack } from '@/components/gluestack/vstack';
 import { AssetImage } from '@/components/illustrations/AssetImage';
+import { Button as RNRButton } from '@/components/reusables/button';
+import { Text as RNRText } from '@/components/reusables/text';
 import {
   EmptyState,
   Icon,
@@ -32,7 +28,6 @@ import {
   notificationMeta,
   type PermissionState,
 } from '@/services/notifications';
-
 
 import {
   useDismissNotification,
@@ -92,20 +87,19 @@ export function NotificationsScreen({ asTab }: { asTab?: boolean }) {
   };
 
   const header = (
-    <VStack space="md" className="pb-1">
-      <Alert
-        variant="default"
-        className="min-h-16 items-center gap-3 rounded-xl bg-primary-light px-3.5 py-3"
-      >
-        <AlertIcon as={BellIcon} className="mt-0 h-[22px] w-[22px] text-primary" />
-        <VStack className="flex-1">
-          <AlertText className="font-semibold text-[14px] leading-5 text-primary">
+    <View className="gap-3 pb-1">
+      <View className="min-h-16 flex-row items-center gap-3 rounded-card border border-primary/20 bg-primary-light px-4 py-3">
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-card">
+          <Icon name="bell" size={20} color="primary" />
+        </View>
+        <View className="flex-1 gap-0.5">
+          <Text variant="footnote" weight="semibold" className="text-primary-dark">
             {t('notifications.soundAlerts')}
-          </AlertText>
-          <AlertText className="text-[12px] leading-4 text-text-secondary">
+          </Text>
+          <Text variant="caption" tone="secondary">
             {t('notifications.soundAlertsHint')}
-          </AlertText>
-        </VStack>
+          </Text>
+        </View>
         <Toggle
           accessibilityLabel={t('notifications.soundAlerts')}
           value={prefs.data?.soundAlerts ?? true}
@@ -113,24 +107,25 @@ export function NotificationsScreen({ asTab }: { asTab?: boolean }) {
           onValueChange={(soundAlerts) => updatePrefs.mutate({ soundAlerts })}
           testID="sound-alerts-toggle"
         />
-      </Alert>
+      </View>
       {permission === 'denied' ? (
         <PressableScale accessibilityRole="button" onPress={() => Linking.openSettings()}>
-          <Alert
-            variant="default"
-            className="min-h-12 items-center gap-3 rounded-xl bg-warning-light px-3.5 py-3"
+          <View
+            role="alert"
+            className="min-h-12 flex-row items-center gap-3 rounded-card border border-warning/30 bg-warning-light px-4 py-3"
           >
-            <AlertIcon as={AlertCircleIcon} className="mt-0 h-5 w-5 text-warning" />
-            <AlertText className="flex-1 text-[13px] leading-[18px] text-warning-ink">
+            <Icon name="alert" size={20} color="warning-ink" />
+            <Text variant="label" tone="warning" className="flex-1">
               {t('notifications.permissionOff')}
-            </AlertText>
-            <AlertText className="font-semibold text-[13px] leading-[18px] text-warning-ink">
+            </Text>
+            <Text variant="label" weight="semibold" tone="warning">
               {t('notifications.openSettings')}
-            </AlertText>
-          </Alert>
+            </Text>
+            <Icon name="chevronRight" size={16} color="warning-ink" />
+          </View>
         </PressableScale>
       ) : null}
-    </VStack>
+    </View>
   );
 
   return (
@@ -140,30 +135,30 @@ export function NotificationsScreen({ asTab }: { asTab?: boolean }) {
         onBack={asTab ? null : undefined}
         right={
           unread ? (
-            <GSButton
+            <RNRButton
               variant="link"
               size="sm"
               accessibilityRole="button"
               onPress={() => markRead.mutate(undefined)}
-              className="min-h-11 px-2"
+              className="h-auto min-h-12 border-0 px-2"
               testID="mark-all-read"
             >
-              <ButtonText className="font-semibold text-[13px] leading-[18px] text-primary">
+              <RNRText className="font-semibold text-[14px] leading-5 text-primary">
                 {t('notifications.markAllRead')}
-              </ButtonText>
-            </GSButton>
+              </RNRText>
+            </RNRButton>
           ) : null
         }
       />
       <QueryView
         query={notifications}
         loading={
-          <VStack space="md" className="px-4">
+          <View className="gap-3 px-4">
             {header}
             <SkeletonRow />
             <SkeletonRow />
             <SkeletonRow />
-          </VStack>
+          </View>
         }
       >
         {() => (
@@ -185,12 +180,12 @@ export function NotificationsScreen({ asTab }: { asTab?: boolean }) {
               />
             }
             renderSectionHeader={({ section }) => (
-              <Heading
-                size="xs"
-                className="pt-2 font-semibold text-[13px] leading-[18px] text-text-secondary"
+              <RNRText
+                role="heading"
+                className="pt-3 font-semibold text-[13px] uppercase leading-[18px] tracking-lg text-text-secondary"
               >
                 {section.title}
-              </Heading>
+              </RNRText>
             )}
             renderItem={({ item }) => (
               <NotificationRow
@@ -259,20 +254,20 @@ function NotificationRow({
         >
           <AssetImage name={artwork} width={32} height={32} />
         </View>
-        <VStack space="xs" className="flex-1">
-          <HStack space="sm" className="items-center justify-between">
+        <View className="flex-1 gap-1">
+          <View className="flex-row items-center justify-between gap-2">
             {n.status ? <StatusBadge status={n.status} /> : <View />}
             <Text variant="caption" tone="secondary">
               {formatRelative(n.createdAt)}
             </Text>
-          </HStack>
+          </View>
           <Text variant="body" weight={n.readAt ? 'medium' : 'semibold'}>
             {n.title}
           </Text>
           <Text variant="label" tone="secondary">
             {n.body}
           </Text>
-        </VStack>
+        </View>
         {!n.readAt ? <View className="mt-1 h-2.5 w-2.5 rounded-full bg-danger" /> : null}
       </PressableScale>
     </ReanimatedSwipeable>

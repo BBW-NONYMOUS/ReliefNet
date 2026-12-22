@@ -1,18 +1,10 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import {
-  Checkbox as GSCheckbox,
-  CheckboxIcon,
-  CheckboxIndicator,
-  CheckboxLabel,
-} from '@/components/gluestack/checkbox';
-import { CheckIcon } from '@/components/gluestack/icon';
-import { cn } from '@/lib/cn';
-import { AnimatedView, FADE_IN, popIn } from '@/lib/motion';
+import { Checkbox as RNRCheckbox } from '@/components/reusables/checkbox';
+import { FADE_IN, AnimatedView } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 import { Text } from './Text';
-
-const CHECK_POP = popIn();
 
 export interface CheckboxProps {
   checked: boolean;
@@ -25,7 +17,11 @@ export interface CheckboxProps {
   testID?: string;
 }
 
-/** gluestack-ui Checkbox with a 24px indicator and a wrapping label; the check pops in. */
+/**
+ * React Native Reusables Checkbox (24px box, the check pops in) with a wrapping
+ * label. The whole row is the touch target and the accessible checkbox; the
+ * box itself is decorative so screen readers announce one control.
+ */
 export function Checkbox({
   checked,
   onChange,
@@ -37,38 +33,36 @@ export function Checkbox({
 }: CheckboxProps) {
   return (
     <View className={cn('gap-1', className)}>
-      <GSCheckbox
+      <Pressable
         testID={testID}
-        value={label}
-        isChecked={checked}
-        isInvalid={Boolean(error)}
-        onChange={(next: boolean) => onChange(next)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
         accessibilityLabel={label}
         accessibilityHint={error}
-        className="min-h-11 items-center gap-3"
+        onPress={() => onChange(!checked)}
+        className="min-h-11 flex-row items-center gap-3"
       >
-        <CheckboxIndicator
-          className={cn(
-            'h-6 w-6 rounded-md border-2 border-text-secondary bg-card shadow-none',
-            'data-[checked=true]:border-primary data-[checked=true]:bg-primary',
-            'data-[invalid=true]:border-danger',
-          )}
-        >
-          {checked ? (
-            <AnimatedView entering={CHECK_POP}>
-              <CheckboxIcon as={CheckIcon} className="h-4 w-4 text-inverse" />
-            </AnimatedView>
-          ) : null}
-        </CheckboxIndicator>
-        <CheckboxLabel
-          className={cn(
-            'flex-1 font-regular text-[13px] leading-[18px] text-text-secondary',
-            labelClassName,
-          )}
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <RNRCheckbox
+            checked={checked}
+            onCheckedChange={onChange}
+            accessible={false}
+            iconSize={16}
+            className={cn(
+              'size-6 rounded-md border-2 border-text-secondary bg-card',
+              error && !checked && 'border-danger',
+            )}
+            checkedClassName="border-primary"
+          />
+        </View>
+        <Text
+          variant="label"
+          tone="secondary"
+          className={cn('flex-1 text-[13px] leading-[18px]', labelClassName)}
         >
           {label}
-        </CheckboxLabel>
-      </GSCheckbox>
+        </Text>
+      </Pressable>
       {error ? (
         <AnimatedView entering={FADE_IN}>
           <Text variant="label" tone="danger" accessibilityLiveRegion="polite">

@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { forwardRef, useEffect, type ComponentRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { forwardRef, useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, View, type View as RNView } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { Button as GSButton, ButtonSpinner, ButtonText } from '@/components/gluestack/button';
-import { cn } from '@/lib/cn';
+import { Button as RNRButton } from '@/components/reusables/button';
+import { Text as RNRText } from '@/components/reusables/text';
 import { EASE_OUT, FADE_IN, FADE_OUT, usePressScale } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import { colors, motion } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
@@ -33,9 +34,9 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
   testID?: string;
 }
 
-/** RELIEFNET variants → gluestack-ui button variants. */
-const gsVariant = {
-  cta: 'default',
+/** RELIEFNET variants → React Native Reusables button variants (see reusables/button.tsx). */
+const rnrVariant = {
+  cta: 'cta',
   primary: 'default',
   secondary: 'secondary',
   danger: 'destructive',
@@ -68,11 +69,11 @@ function splitClasses(className?: string) {
 }
 
 /**
- * gluestack-ui Button in the RELIEFNET palette. md = 52px min height, sm = 48px. Loading keeps the label in layout
- * (invisible) so width never jumps; label and spinner crossfade. Scales to
- * 0.97 while held.
+ * React Native Reusables Button in the RELIEFNET palette. md = 52px min height,
+ * sm = 48px. Loading keeps the label in layout (invisible) so width never
+ * jumps; label and spinner crossfade. Scales to 0.97 while held.
  */
-export const Button = forwardRef<ComponentRef<typeof GSButton>, ButtonProps>(function Button(
+export const Button = forwardRef<RNView, ButtonProps>(function Button(
   {
     title,
     variant = 'primary',
@@ -101,18 +102,19 @@ export const Button = forwardRef<ComponentRef<typeof GSButton>, ButtonProps>(fun
     labelOpacity.set(withTiming(loading ? 0 : 1, { duration: motion.fast, easing: EASE_OUT }));
   }, [loading, labelOpacity]);
   const labelStyle = useAnimatedStyle(() => ({ opacity: labelOpacity.get() }));
+  const iconSize = size === 'md' ? 20 : 16;
 
   return (
     // Layout lives on plain Views/StyleSheet (always applied); the animated
     // layers only scale and fade, so the button can't collapse to its icon.
     <View className={cn(block ? 'self-stretch' : 'self-start', outer)}>
       <Animated.View style={press.style}>
-        <GSButton
-          ref={ref}
+        <RNRButton
+          ref={ref as never}
           testID={testID}
-          variant={gsVariant[variant]}
-          size={size === 'md' ? 'lg' : 'sm'}
-          isDisabled={inactive}
+          variant={rnrVariant[variant]}
+          size={size === 'md' ? 'md' : 'touch'}
+          disabled={inactive}
           accessibilityRole="button"
           accessibilityLabel={title}
           accessibilityState={{ disabled: inactive, busy: loading }}
@@ -131,49 +133,31 @@ export const Button = forwardRef<ComponentRef<typeof GSButton>, ButtonProps>(fun
             onPress?.(e);
           }}
           className={cn(
-            'rounded-input border border-transparent web:focus-visible:ring-2 web:focus-visible:ring-primary web:focus-visible:ring-offset-2',
-            size === 'md' ? 'min-h-[52px] px-5 py-3.5' : 'min-h-12 px-4 py-2.5',
-            variant === 'cta' && 'bg-cta data-[active=true]:bg-cta-pressed',
-            variant === 'primary' && 'bg-primary data-[active=true]:bg-primary-dark',
-            variant === 'secondary' && 'bg-primary-light data-[active=true]:bg-primary/15',
-            variant === 'danger' && 'bg-danger data-[active=true]:bg-danger-ink',
-            variant === 'ghost' && 'border-border-strong bg-card data-[active=true]:bg-muted',
-            // gluestack dims disabled buttons; a loading button should stay vivid.
-            loading && 'data-[disabled=true]:opacity-100',
+            'web:focus-visible:ring-2 web:focus-visible:ring-primary web:focus-visible:ring-offset-2',
+            // RNR dims disabled buttons; a loading button should stay vivid.
+            loading && 'opacity-100',
             inner,
           )}
           {...props}
         >
           <Animated.View style={[styles.label, labelStyle]}>
-            {leadingIcon ? (
-              <Icon name={leadingIcon} size={size === 'md' ? 20 : 16} color={fg[variant]} />
-            ) : null}
-            <ButtonText
+            {leadingIcon ? <Icon name={leadingIcon} size={iconSize} color={fg[variant]} /> : null}
+            <RNRText
               className={cn(
                 'shrink text-center',
                 variant === 'cta' ? 'font-bold' : 'font-semibold',
-                variant === 'primary' || variant === 'danger'
-                  ? 'text-inverse'
-                  : variant === 'cta'
-                    ? 'text-cta-ink'
-                    : variant === 'secondary'
-                      ? 'text-primary-dark'
-                      : 'text-text',
-                size === 'md' ? 'text-[16px] leading-[22px]' : 'text-[15px] leading-[20px]',
               )}
             >
               {title}
-            </ButtonText>
-            {trailingIcon ? (
-              <Icon name={trailingIcon} size={size === 'md' ? 20 : 16} color={fg[variant]} />
-            ) : null}
+            </RNRText>
+            {trailingIcon ? <Icon name={trailingIcon} size={iconSize} color={fg[variant]} /> : null}
           </Animated.View>
           {loading ? (
             <Animated.View entering={FADE_IN} exiting={FADE_OUT} style={styles.spinner}>
-              <ButtonSpinner color={fg[variant]} />
+              <ActivityIndicator color={fg[variant]} />
             </Animated.View>
           ) : null}
-        </GSButton>
+        </RNRButton>
       </Animated.View>
     </View>
   );

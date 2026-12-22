@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -20,6 +20,11 @@ export interface ChipProps {
   testID?: string;
 }
 
+/**
+ * Pill toggle in the React Native Reusables toggle style: outlined when off,
+ * brand-filled when on. Colours swap in place (no shadow utilities) so the
+ * native view keeps its identity across selection changes.
+ */
 export function Chip({
   label,
   selected,
@@ -48,7 +53,7 @@ export function Chip({
         onDark
           ? 'bg-card active:bg-muted'
           : selected
-            ? 'border border-text bg-text'
+            ? 'border border-primary bg-primary active:bg-primary-dark'
             : 'border border-border-strong bg-card active:bg-muted',
         className,
       )}

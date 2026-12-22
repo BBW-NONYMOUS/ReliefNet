@@ -1,5 +1,5 @@
-import { Progress, ProgressFilledTrack } from '@/components/gluestack/progress';
-import { cn } from '@/lib/cn';
+import { Progress } from '@/components/reusables/progress';
+import { cn } from '@/lib/utils';
 
 export interface ProgressBarProps {
   /** 0–1. Clamped. */
@@ -11,7 +11,7 @@ export interface ProgressBarProps {
   testID?: string;
 }
 
-/** gluestack-ui Progress track in the RELIEFNET palette. */
+/** React Native Reusables Progress (spring-animated fill) in the RELIEFNET palette. */
 export function ProgressBar({
   value,
   size = 'sm',
@@ -25,25 +25,19 @@ export function ProgressBar({
     <Progress
       testID={testID}
       value={pct}
-      min={0}
       max={100}
-      accessible
-      accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: pct }}
       className={cn(
-        'overflow-hidden rounded-full',
+        'rounded-full',
         size === 'sm' ? 'h-2' : 'h-2.5',
         tone === 'inverse' ? 'bg-white/25' : 'bg-primary-light',
         className,
       )}
-    >
-      <ProgressFilledTrack
-        className={cn(
-          'rounded-full',
-          tone === 'success' ? 'bg-success' : tone === 'inverse' ? 'bg-white' : 'bg-primary',
-        )}
-      />
-    </Progress>
+      indicatorClassName={cn(
+        'rounded-full',
+        tone === 'success' ? 'bg-success' : tone === 'inverse' ? 'bg-white' : 'bg-primary',
+      )}
+    />
   );
 }

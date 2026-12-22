@@ -1,12 +1,12 @@
-import { Card } from '@/components/gluestack/card';
-import { Heading } from '@/components/gluestack/heading';
-import { HStack } from '@/components/gluestack/hstack';
-import { VStack } from '@/components/gluestack/vstack';
+import { View } from 'react-native';
+
 import { ReliefArtwork, type ReliefArtworkKind } from '@/components/illustrations/ReliefArtwork';
+import { Card, CardContent } from '@/components/reusables/card';
+import { Text as RNRText } from '@/components/reusables/text';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 
-/** A compact illustrated introduction on a gluestack Card; operational alerts remain above it. */
+/** A compact illustrated introduction on a React Native Reusables Card; operational alerts remain above it. */
 export function ReliefHero({
   artwork,
   title,
@@ -19,28 +19,30 @@ export function ReliefHero({
   action?: { label: string; onPress: () => void };
 }) {
   return (
-    <Card size="sm" className="rounded-xl p-5">
-      <HStack space="lg" className="items-center">
-        <VStack space="sm" className="flex-1">
-          <Heading size="md" className="font-bold text-[18px] leading-6 text-text">
-            {title}
-          </Heading>
-          <Text variant="footnote" tone="secondary">
-            {body}
-          </Text>
-          {action ? (
-            <Button
-              title={action.label}
-              onPress={action.onPress}
-              variant="secondary"
-              size="sm"
-              block={false}
-              className="mt-2"
-            />
-          ) : null}
-        </VStack>
-        <ReliefArtwork kind={artwork} width={106} />
-      </HStack>
+    <Card className="rounded-card border-border bg-card py-5 shadow-card">
+      <CardContent className="px-5">
+        <View className="flex-row items-center gap-4">
+          <View className="flex-1 gap-2">
+            <RNRText role="heading" className="font-display-bold text-[18px] leading-6 text-text">
+              {title}
+            </RNRText>
+            <Text variant="footnote" tone="secondary">
+              {body}
+            </Text>
+            {action ? (
+              <Button
+                title={action.label}
+                onPress={action.onPress}
+                variant="secondary"
+                size="sm"
+                block={false}
+                className="mt-2"
+              />
+            ) : null}
+          </View>
+          <ReliefArtwork kind={artwork} width={106} />
+        </View>
+      </CardContent>
     </Card>
   );
 }

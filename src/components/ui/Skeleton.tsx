@@ -1,7 +1,9 @@
 import { View, type DimensionValue } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { Skeleton as GSSkeleton } from '@/components/gluestack/skeleton';
-import { cn } from '@/lib/cn';
+import { Shimmer } from '@/components/reacticx/molecules/Shimmer/Shimmer';
+import { cn } from '@/lib/utils';
+import { colors } from '@/theme/tokens';
 
 export interface SkeletonProps {
   width?: DimensionValue;
@@ -10,16 +12,30 @@ export interface SkeletonProps {
   className?: string;
 }
 
-/** gluestack-ui pulsing placeholder block. */
+/**
+ * Reacticx Shimmer placeholder block: a soft white sweep across the muted
+ * fill. Static when the OS asks for reduced motion. Hidden from screen readers.
+ */
 export function Skeleton({ width = '100%', height = 14, radius = 8, className }: SkeletonProps) {
+  const reduced = useReducedMotion();
+  const shape = { width, height, borderRadius: radius };
   return (
-    <GSSkeleton
-      variant="rounded"
-      startColor="bg-muted"
+    <View
       importantForAccessibility="no-hide-descendants"
-      className={cn('h-auto w-auto', className)}
-      style={{ width, height, borderRadius: radius }}
-    />
+      accessibilityElementsHidden
+      className={cn('overflow-hidden', className)}
+      style={shape}
+    >
+      {reduced ? (
+        <View style={[shape, { backgroundColor: colors.muted }]} />
+      ) : (
+        <Shimmer
+          preset="reliefnet"
+          duration={1400}
+          style={{ width: '100%', height: '100%', borderRadius: radius }}
+        />
+      )}
+    </View>
   );
 }
 

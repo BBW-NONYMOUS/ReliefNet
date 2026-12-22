@@ -1,10 +1,8 @@
 import { View } from 'react-native';
 
-import { Heading } from '@/components/gluestack/heading';
-import { HStack } from '@/components/gluestack/hstack';
-import { VStack } from '@/components/gluestack/vstack';
+import { Text as RNRText } from '@/components/reusables/text';
 import { PressableScale, ProgressBar, StatusBadge, Text } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 
 import { CoverImage } from './CoverImage';
 
@@ -26,7 +24,7 @@ export interface CampaignCardProps {
   testID?: string;
 }
 
-/** gluestack card: cover image with status badge overlay, title, subtitle, progress and a meta line. */
+/** React Native Reusables card surface: cover image with status badge overlay, title, subtitle, progress and a meta line. */
 export function CampaignCard({
   title,
   subtitle,
@@ -49,7 +47,10 @@ export function CampaignCard({
       accessibilityLabel={`${title}. ${subtitle}. ${metaLeft} ${metaRight}`}
       onPress={onPress}
       disabled={!onPress}
-      className={cn('overflow-hidden rounded-xl border border-border bg-card shadow-sm', className)}
+      className={cn(
+        'overflow-hidden rounded-card border border-border bg-card shadow-card',
+        className,
+      )}
       style={layout === 'horizontal' ? { width: 250 } : { alignSelf: 'stretch' }}
     >
       {/* 3:2-ish cover, matching the prototype's 140px on a 250px card */}
@@ -59,14 +60,14 @@ export function CampaignCard({
           <StatusBadge status={status} />
         </View>
       </View>
-      <VStack space="sm" className="px-3.5 pb-3.5 pt-3">
-        <Heading
-          size="sm"
+      <View className="gap-2 px-4 pb-4 pt-3">
+        <RNRText
+          role="heading"
           className="font-semibold text-[15px] leading-[21px] text-text"
           numberOfLines={2}
         >
           {title}
-        </Heading>
+        </RNRText>
         <Text variant="footnote" tone="secondary" numberOfLines={1}>
           {subtitle}
         </Text>
@@ -74,15 +75,15 @@ export function CampaignCard({
           value={progress}
           accessibilityLabel={progressLabel ?? `${Math.round(progress * 100)}%`}
         />
-        <HStack space="sm" className="items-baseline justify-between">
+        <View className="flex-row items-baseline justify-between gap-2">
           <Text variant="footnote" weight="semibold" tone="primary" numberOfLines={1}>
             {metaLeft}
           </Text>
           <Text variant="label" tone="secondary" numberOfLines={1} className="flex-shrink">
             {metaRight}
           </Text>
-        </HStack>
-      </VStack>
+        </View>
+      </View>
     </PressableScale>
   );
 }

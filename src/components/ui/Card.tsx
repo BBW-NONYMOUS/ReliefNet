@@ -1,8 +1,8 @@
 import { type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
-import { cardStyle } from '@/components/gluestack/card/styles';
-import { cn } from '@/lib/cn';
+import { Card as RNRCard, cardBase } from '@/components/reusables/card';
+import { cn } from '@/lib/utils';
 
 import { PressableScale } from './PressableScale';
 
@@ -15,7 +15,10 @@ export interface CardProps extends ViewProps {
   children: ReactNode;
 }
 
-/** gluestack-ui Card surface: flat, 12px radius, 1px border, no shadow. Pressable cards get the 0.97 press scale. */
+/**
+ * React Native Reusables Card surface: 12px radius, 1px border, soft shadow.
+ * Pressable cards get the 0.97 press scale.
+ */
 export function Card({
   variant = 'default',
   onPress,
@@ -24,16 +27,15 @@ export function Card({
   style,
   ...props
 }: CardProps) {
-  const cls = cardStyle({
-    size: 'sm',
-    class: cn('gap-3 p-4', variant === 'flat' && 'border-0 bg-muted', className),
-  });
+  // `flat` keeps the (static) shadow class but zeroes it, so switching variants
+  // never adds a shadow utility after mount (that remounts the view in NativeWind).
+  const variantClass = variant === 'flat' && 'border-0 bg-muted shadow-none';
   if (onPress) {
     return (
       <PressableScale
         accessibilityRole="button"
         onPress={onPress}
-        className={cls}
+        className={cn(cardBase, variantClass, className)}
         style={style as object}
         {...props}
       >
@@ -42,9 +44,9 @@ export function Card({
     );
   }
   return (
-    <View className={cls} style={style} {...props}>
+    <RNRCard className={cn(variantClass, className)} style={style} {...props}>
       {children}
-    </View>
+    </RNRCard>
   );
 }
 
@@ -72,7 +74,7 @@ export function MediaCard({
       <View className="gap-2 px-4 pb-4 pt-3.5">{children}</View>
     </>
   );
-  const cls = cardStyle({ size: 'sm', class: cn('gap-0 overflow-hidden p-0', className) });
+  const cls = cn(cardBase, 'gap-0 overflow-hidden p-0', className);
   return onPress ? (
     <PressableScale
       accessibilityRole="button"

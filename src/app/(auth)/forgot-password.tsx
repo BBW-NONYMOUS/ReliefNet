@@ -2,9 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
+import { View } from 'react-native';
 
-import { HStack } from '@/components/gluestack/hstack';
-import { VStack } from '@/components/gluestack/vstack';
 import { EmptyState, Icon, Text } from '@/components/ui';
 import { dialog } from '@/components/ui/dialogStore';
 import { requestPasswordReset } from '@/features/auth/api';
@@ -54,7 +53,7 @@ export default function ForgotPassword() {
       subtitle={t('auth.forgotSubtitle')}
       testID="forgot-password-screen"
     >
-      <VStack space="lg">
+      <View className="gap-4">
         <ControlledTextField
           control={control}
           name="identifier"
@@ -69,13 +68,13 @@ export default function ForgotPassword() {
         />
         <Button title={t('auth.sendReset')} loading={mutation.isPending} onPress={submit} />
         {/* Reset links only go to email; mobile-only accounts need the barangay to add one. */}
-        <HStack space="sm" className="items-start rounded-input bg-bg p-3.5">
+        <View className="flex-row items-start gap-2 rounded-input bg-bg p-3.5">
           <Icon name="info" size={18} color="text-secondary" />
           <Text variant="footnote" tone="secondary" className="flex-1">
             {t('auth.noEmailHelp')}
           </Text>
-        </HStack>
-      </VStack>
+        </View>
+      </View>
       <AuthFooterLink
         prompt={t('auth.haveAccount')}
         label={t('auth.backToLogin')}

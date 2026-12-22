@@ -75,7 +75,7 @@ export function OptionCard({
     <AnimatedView
       style={cardStyle}
       className={cn(
-        'rounded-xl border bg-card shadow-xs',
+        'rounded-card border bg-card shadow-xs',
         selected ? 'border-[1.5px] border-primary bg-primary-light' : 'border-border',
         className,
       )}

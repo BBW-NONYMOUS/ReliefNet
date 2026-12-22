@@ -12,6 +12,7 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import * as Sentry from '@sentry/react-native';
+import { PortalHost } from '@rn-primitives/portal';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { SplashScreen, Stack, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -21,7 +22,6 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/domain/OfflineBanner';
-import { GluestackUIProvider } from '@/components/gluestack/gluestack-ui-provider';
 import { DialogHost, ToastHost } from '@/components/ui';
 import { LaunchSplash } from '@/features/auth/LaunchSplash';
 import { useAuthStore } from '@/features/auth/store';
@@ -62,24 +62,24 @@ function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
-        <GluestackUIProvider mode="light">
-          <PersistQueryClientProvider
-            client={queryClient}
-            persistOptions={{
-              persister: queryPersister,
-              buster: `${QUERY_CACHE_BUSTER}:${cacheOwner}`,
-              maxAge: OFFLINE_CACHE_MAX_AGE,
-              dehydrateOptions: { shouldDehydrateQuery: (query) => query.state.data !== undefined },
-            }}
-          >
-            <AppNavigator ready={ready && splashDone} />
-            <OfflineBanner />
-            <ToastHost />
-            <DialogHost />
-            <StatusBar style={splashDone ? 'dark' : 'light'} />
-            {!splashDone ? <LaunchSplash ready={ready} onFinish={finishSplash} /> : null}
-          </PersistQueryClientProvider>
-        </GluestackUIProvider>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{
+            persister: queryPersister,
+            buster: `${QUERY_CACHE_BUSTER}:${cacheOwner}`,
+            maxAge: OFFLINE_CACHE_MAX_AGE,
+            dehydrateOptions: { shouldDehydrateQuery: (query) => query.state.data !== undefined },
+          }}
+        >
+          <AppNavigator ready={ready && splashDone} />
+          <OfflineBanner />
+          <ToastHost />
+          <DialogHost />
+          {/* React Native Reusables overlays (Dialog, Select, Popover…) render here. */}
+          <PortalHost />
+          <StatusBar style={splashDone ? 'dark' : 'light'} />
+          {!splashDone ? <LaunchSplash ready={ready} onFinish={finishSplash} /> : null}
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

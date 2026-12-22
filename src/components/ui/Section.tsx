@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Button as GSButton, ButtonText } from '@/components/gluestack/button';
-import { Heading } from '@/components/gluestack/heading';
-import { cn } from '@/lib/cn';
+import { Button as RNRButton } from '@/components/reusables/button';
+import { Text as RNRText } from '@/components/reusables/text';
+import { cn } from '@/lib/utils';
 
 import { Text, type TextTone } from './Text';
 
@@ -13,27 +13,25 @@ export interface SectionHeaderProps {
   className?: string;
 }
 
-/** "Relief for your purok ........ See all" — gluestack Heading plus a link button. */
+/** "Relief for your purok ........ See all" — display heading plus a React Native Reusables link button. */
 export function SectionHeader({ title, action, className }: SectionHeaderProps) {
   return (
     <View className={cn('flex-row items-center justify-between gap-2', className)}>
-      <Heading size="sm" className="flex-1 font-display text-[18px] leading-6 text-text">
+      <Text variant="headline" display accessibilityRole="header" className="flex-1">
         {title}
-      </Heading>
+      </Text>
       {action ? (
-        <GSButton
+        <RNRButton
           variant="link"
-          size="sm"
+          size="touch"
           accessibilityRole="link"
           accessibilityLabel={`${action.label}: ${title}`}
           onPress={action.onPress}
           hitSlop={8}
-          className="min-h-12 px-0"
+          className="px-0"
         >
-          <ButtonText className="font-semibold text-[15px] leading-5 text-primary-dark">
-            {action.label}
-          </ButtonText>
-        </GSButton>
+          <RNRText className="text-primary-dark">{action.label}</RNRText>
+        </RNRButton>
       ) : null}
     </View>
   );

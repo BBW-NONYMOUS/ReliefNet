@@ -150,14 +150,20 @@ interface LaravelErrorBody {
   errors?: Record<string, string[] | string>;
 }
 
+// for API error handling, normalize axios errors into ApiError instances
+
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
+
+  // AxiosError is a type guard, but it doesn't narrow the type of `error` in TypeScript 6.0.3, so we need to assert the type of `error.response` below.
+
   if (!axios.isAxiosError(error)) {
     return new ApiError('server', error instanceof Error ? error.message : 'Unexpected error');
   }
   if (!error.response) {
     return new ApiError('network', 'No connection. Check your signal and try again.');
   }
+  
   const { status, data } = error.response as { status: number; data: LaravelErrorBody };
   const message = data?.message ?? 'Something went wrong. Please try again.';
   switch (status) {

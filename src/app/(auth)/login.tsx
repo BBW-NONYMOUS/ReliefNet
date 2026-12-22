@@ -3,10 +3,10 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
+import { View } from 'react-native';
 
-
-import { Link, LinkText } from '@/components/gluestack/link';
-import { VStack } from '@/components/gluestack/vstack';
+import { Button as RNRButton } from '@/components/reusables/button';
+import { Text as RNRText } from '@/components/reusables/text';
 import { Icon, toast } from '@/components/ui';
 import { dialog } from '@/components/ui/dialogStore';
 import { login } from '@/features/auth/api';
@@ -63,7 +63,7 @@ export default function Login() {
       subtitle={t('auth.loginSubtitle')}
       testID="login-screen"
     >
-      <VStack space="lg">
+      <View className="gap-4">
         <ControlledTextField
           control={control}
           name="identifier"
@@ -80,7 +80,7 @@ export default function Login() {
           onSubmitEditing={() => passwordRef.current?.focus()}
           testID="login-identifier"
         />
-        <VStack space="xs">
+        <View className="gap-1">
           <ControlledTextField
             control={control}
             name="password"
@@ -95,18 +95,19 @@ export default function Login() {
             onSubmitEditing={submit}
             testID="login-password"
           />
-          <Link
+          <RNRButton
+            variant="link"
             accessibilityRole="link"
             accessibilityLabel={t('auth.forgotPassword')}
             onPress={() => router.push('/forgot-password')}
-            className="min-h-11 justify-center self-end"
+            className="h-auto min-h-12 justify-center self-end border-0 px-1"
           >
-            <LinkText className="font-medium text-[13px] leading-[18px] text-primary no-underline">
+            <RNRText className="font-semibold text-[14px] leading-5 text-primary">
               {t('auth.forgotPassword')}
-            </LinkText>
-          </Link>
-        </VStack>
-      </VStack>
+            </RNRText>
+          </RNRButton>
+        </View>
+      </View>
 
       <Button
         title={t('auth.logIn')}
@@ -117,10 +118,10 @@ export default function Login() {
       />
 
       {env.googleClientId ? (
-        <VStack space="lg">
+        <View className="gap-4">
           <AuthDivider label={t('auth.or')} />
           <GoogleSignInButton />
-        </VStack>
+        </View>
       ) : null}
 
       <AuthFooterLink

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
 import { AppHeader } from '@/components/domain';
-import { VStack } from '@/components/gluestack/vstack';
 import { ReliefArtwork } from '@/components/illustrations/ReliefArtwork';
 import {
   ListItem,
@@ -67,10 +67,10 @@ export default function Tracking() {
       <QueryView
         query={donations}
         loading={
-          <VStack space="md">
+          <View className="gap-3">
             <Skeleton height={340} radius={12} />
             <SkeletonRow />
-          </VStack>
+          </View>
         }
         isEmpty={() => (tab === 'active' ? active.length === 0 : completed.length === 0)}
         empty={

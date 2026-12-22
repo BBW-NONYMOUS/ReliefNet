@@ -1,7 +1,6 @@
-import { View } from 'react-native';
-
+import { Badge } from '@/components/reusables/badge';
 import { tDynamic } from '@/i18n';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import type { ColorToken } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
@@ -122,19 +121,19 @@ export interface StatusBadgeProps {
   testID?: string;
 }
 
-/** Pill badge keyed by backend status: icon + word, ink text on the family tint. */
+/** React Native Reusables Badge keyed by backend status: icon + word, ink text on the family tint. */
 export function StatusBadge({ status, label, className, testID }: StatusBadgeProps) {
   const variant = toBadgeStatus(status);
   const s = styles[variant];
   const text = label ?? statusLabel(status);
   return (
-    <View
+    <Badge
       testID={testID}
       accessible
       accessibilityRole="text"
       accessibilityLabel={text}
       className={cn(
-        'max-w-full shrink flex-row items-center gap-1.5 self-start rounded-pill px-2.5 py-1',
+        'max-w-full shrink flex-row items-center justify-start gap-1.5 self-start rounded-pill border-transparent px-2.5 py-1',
         s.box,
         className,
       )}
@@ -143,6 +142,6 @@ export function StatusBadge({ status, label, className, testID }: StatusBadgePro
       <Text variant="label" weight="semibold" className={cn('shrink', s.text)}>
         {text}
       </Text>
-    </View>
+    </Badge>
   );
 }

@@ -2,13 +2,11 @@ import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Button as GSButton } from '@/components/gluestack/button';
-import { Heading } from '@/components/gluestack/heading';
-import { HStack } from '@/components/gluestack/hstack';
-import { VStack } from '@/components/gluestack/vstack';
+import { Button as RNRButton } from '@/components/reusables/button';
+import { Text as RNRText } from '@/components/reusables/text';
 import { Avatar, Icon, Text, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 
 interface HeaderAction {
   icon: IconName;
@@ -41,7 +39,7 @@ export type AppHeaderProps =
       inverse?: boolean;
     };
 
-/** Greeting header (avatar · hello · bell) or a back header with title, built on gluestack stacks. */
+/** Greeting header (avatar · hello · bell) or a back header with title, built on React Native Reusables buttons. */
 export function AppHeader(props: AppHeaderProps) {
   const titleClass = cn(
     'font-display text-[18px] leading-6',
@@ -50,22 +48,22 @@ export function AppHeader(props: AppHeaderProps) {
 
   if (props.variant === 'greeting') {
     return (
-      <HStack space="md" className="items-center px-4 pb-3 pt-2">
-        <GSButton
+      <View className="flex-row items-center gap-3 px-4 pb-3 pt-2">
+        <RNRButton
           variant="link"
           size="icon"
           accessibilityRole="button"
           accessibilityLabel={t('profile.title')}
           onPress={props.onAvatarPress}
-          isDisabled={!props.onAvatarPress}
-          className="h-11 w-11 rounded-full p-0 data-[disabled=true]:opacity-100"
+          disabled={!props.onAvatarPress}
+          className="h-12 w-12 rounded-full border-0 p-0 opacity-100 active:opacity-80"
         >
           <Avatar name={props.name} uri={props.avatarUrl} size={44} ring />
-        </GSButton>
-        <VStack className="flex-1">
-          <Heading size="md" className={titleClass} numberOfLines={2}>
+        </RNRButton>
+        <View className="flex-1">
+          <RNRText role="heading" className={titleClass} numberOfLines={2}>
             {props.title}
-          </Heading>
+          </RNRText>
           {props.subtitle ? (
             <Text
               variant="footnote"
@@ -75,7 +73,7 @@ export function AppHeader(props: AppHeaderProps) {
               {props.subtitle}
             </Text>
           ) : null}
-        </VStack>
+        </View>
         <HeaderIconButton
           icon="bell"
           label={
@@ -88,7 +86,7 @@ export function AppHeader(props: AppHeaderProps) {
           inverse={props.inverse}
           testID="header-bell"
         />
-      </HStack>
+      </View>
     );
   }
 
@@ -97,11 +95,10 @@ export function AppHeader(props: AppHeaderProps) {
       ? () => (router.canGoBack() ? router.back() : router.replace('/'))
       : props.onBack;
   return (
-    <HStack
-      space="xs"
+    <View
       className={cn(
-        'min-h-16 items-center px-2 py-1',
-        !props.inverse && 'mb-2 border-b border-border bg-card',
+        'min-h-16 flex-row items-center gap-1 px-2 py-1',
+        !props.inverse && 'mb-2 border-b border-border bg-card shadow-card',
       )}
     >
       {onBack ? (
@@ -115,18 +112,18 @@ export function AppHeader(props: AppHeaderProps) {
       ) : (
         <View className="w-2" />
       )}
-      <VStack className={cn('flex-1', !onBack && 'pl-2')}>
+      <View className={cn('flex-1', !onBack && 'pl-2')}>
         {props.title ? (
-          <Heading size="md" className={titleClass} numberOfLines={1}>
+          <RNRText role="heading" className={titleClass} numberOfLines={1}>
             {props.title}
-          </Heading>
+          </RNRText>
         ) : null}
         {props.subtitle ? (
           <Text variant="footnote" tone={props.inverse ? 'inverse' : 'secondary'} numberOfLines={1}>
             {props.subtitle}
           </Text>
         ) : null}
-      </VStack>
+      </View>
       {props.actions?.map((a) => (
         <HeaderIconButton
           key={a.label}
@@ -138,7 +135,7 @@ export function AppHeader(props: AppHeaderProps) {
         />
       ))}
       {props.right}
-    </HStack>
+    </View>
   );
 }
 
@@ -151,7 +148,7 @@ function HeaderIconButton({
   testID,
 }: HeaderAction & { inverse?: boolean; testID?: string }) {
   return (
-    <GSButton
+    <RNRButton
       testID={testID}
       variant="ghost"
       size="icon"
@@ -160,8 +157,8 @@ function HeaderIconButton({
       onPress={onPress}
       hitSlop={4}
       className={cn(
-        'h-12 w-12 rounded-card',
-        inverse ? 'data-[active=true]:bg-white/15' : 'data-[active=true]:bg-muted',
+        'h-12 w-12 rounded-card border-0',
+        inverse ? 'active:bg-white/15' : 'active:bg-muted',
       )}
     >
       <Icon name={icon} size={24} color={inverse ? 'inverse' : 'text'} />
@@ -173,6 +170,6 @@ function HeaderIconButton({
           )}
         />
       ) : null}
-    </GSButton>
+    </RNRButton>
   );
 }

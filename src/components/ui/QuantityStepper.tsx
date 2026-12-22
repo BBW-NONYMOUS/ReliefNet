@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
-import { Button as GSButton } from '@/components/gluestack/button';
+import { Button as RNRButton } from '@/components/reusables/button';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
@@ -21,7 +21,7 @@ export interface QuantityStepperProps {
   testID?: string;
 }
 
-/** − value + control built from gluestack icon buttons. The value is also typeable for large quantities. */
+/** − value + control built from React Native Reusables ghost icon buttons. The value is also typeable for large quantities. */
 export function QuantityStepper({
   value,
   onChange,
@@ -50,18 +50,18 @@ export function QuantityStepper({
   const btn = (dir: -1 | 1) => {
     const disabled = dir < 0 ? value <= min : value >= max;
     return (
-      <GSButton
+      <RNRButton
         variant="ghost"
         size="icon"
         accessibilityRole="button"
         accessibilityLabel={t(dir < 0 ? 'common.decrease' : 'common.increase', { label })}
         accessibilityState={{ disabled }}
-        isDisabled={disabled}
+        disabled={disabled}
         onPress={() => set(value + dir * step)}
-        className="h-11 w-11 rounded-full data-[active=true]:bg-primary-light"
+        className="h-11 w-11 rounded-full active:bg-primary-light sm:h-11 sm:w-11"
       >
         <Icon name={dir < 0 ? 'minus' : 'plus'} size={18} color="primary" strokeWidth={2.5} />
-      </GSButton>
+      </RNRButton>
     );
   };
 

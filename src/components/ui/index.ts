@@ -5,6 +5,7 @@ export { Checkbox } from './Checkbox';
 export { Chip, ChipGroup, type ChipOption } from './Chip';
 export { CountField, type CountFieldProps } from './CountField';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export { FloatingPanel, FrostedSurface } from './FloatingPanel';
 export { Icon, type IconName } from './Icon';
 export { ListGroup, ListRow, type ListRowProps } from './ListGroup';
 export { ListItem, type IconTint } from './ListItem';

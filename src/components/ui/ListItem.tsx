@@ -38,7 +38,7 @@ export interface ListItemProps {
   testID?: string;
 }
 
-/** gluestack card-styled row: round tinted icon, title/subtitle and a trailing badge or chevron. */
+/** Card-styled row (React Native Reusables card surface): tinted icon tile, title/subtitle and a trailing badge or chevron. */
 export function ListItem({
   title,
   subtitle,
@@ -82,7 +82,7 @@ export function ListItem({
     </>
   );
   const cls = cn(
-    'min-h-16 flex-row items-center gap-3 rounded-card border border-border bg-card px-3.5 py-3',
+    'min-h-16 flex-row items-center gap-3 rounded-card border border-border bg-card px-3.5 py-3 shadow-sm shadow-black/5',
     className,
   );
 

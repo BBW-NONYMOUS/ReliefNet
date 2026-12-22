@@ -1,9 +1,10 @@
-import { forwardRef, type Ref } from 'react';
-import { TextInput, type TextInputProps } from 'react-native';
+import { forwardRef } from 'react';
+import { View, type TextInput, type TextInputProps } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { Input, InputField, InputSlot } from '@/components/gluestack/input';
+import { SearchBar as ReacticxSearchBar } from '@/components/reacticx/molecules/search-bar/SearchBar';
 import { t } from '@/i18n';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import { colors } from '@/theme/tokens';
 
 import { Icon } from './Icon';
@@ -13,47 +14,43 @@ export interface SearchBarProps extends Omit<TextInputProps, 'style'> {
   testID?: string;
 }
 
-/** gluestack-ui Input styled as a pill search box with a clear button. */
+/**
+ * Reacticx search bar in the RELIEFNET palette: a white pill whose icon and
+ * placeholder sit centred until focus, then slide left while the field springs
+ * narrower to reveal Cancel. Controlled through value / onChangeText.
+ */
 export const SearchBar = forwardRef<TextInput, SearchBarProps>(function SearchBar(
   { value, onChangeText, placeholder, className, testID, ...props },
   ref,
 ) {
+  const reduced = useReducedMotion();
   return (
-    <Input
-      className={cn(
-        'h-auto min-h-12 gap-2.5 rounded-full border-border bg-card pl-4 pr-1 shadow-none',
-        'data-[focus=true]:border-primary',
-        className,
-      )}
-    >
-      <InputSlot>
-        <Icon name="search" size={18} color="text-secondary" />
-      </InputSlot>
-      <InputField
-        ref={ref as unknown as Ref<TextInputProps>}
-        testID={testID}
-        value={value}
+    <View className={cn('self-stretch', className)}>
+      <ReacticxSearchBar
+        ref={ref}
+        value={value ?? ''}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        accessibilityLabel={placeholder ?? t('common.search')}
-        accessibilityRole="search"
-        placeholderTextColor={colors['text-secondary']}
-        selectionColor={colors.primary}
-        returnKeyType="search"
-        autoCorrect={false}
-        className="h-auto py-3 font-regular text-[14px] leading-5 text-text"
-        {...props}
+        cancelLabel={t('common.cancel')}
+        reduceMotion={reduced}
+        colors={{
+          field: colors.card,
+          border: colors.border,
+          focusBorder: colors.primary,
+          text: colors.text,
+          placeholder: colors['text-secondary'],
+          tint: colors.primary,
+        }}
+        renderLeadingIcons={() => <Icon name="search" size={18} color="text-secondary" />}
+        renderTrailingIcons={() => <Icon name="close" size={18} color="text-secondary" />}
+        inputProps={{
+          testID,
+          accessibilityLabel: placeholder ?? t('common.search'),
+          accessibilityRole: 'search',
+          clearLabel: t('common.clear'),
+          ...props,
+        }}
       />
-      {value ? (
-        <InputSlot
-          accessibilityRole="button"
-          accessibilityLabel={t('common.clear')}
-          onPress={() => onChangeText?.('')}
-          className="h-11 w-11 rounded-full"
-        >
-          <Icon name="close" size={18} color="text-secondary" />
-        </InputSlot>
-      ) : null}
-    </Input>
+    </View>
   );
 });

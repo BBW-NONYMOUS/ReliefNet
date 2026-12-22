@@ -1,12 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
 import { BrandHeader, CategoryGrid, StatCard } from '@/components/domain';
 import { ReliefHero } from '@/components/domain/ReliefHero';
-import { HStack } from '@/components/gluestack/hstack';
-import { Spinner } from '@/components/gluestack/spinner';
-import { VStack } from '@/components/gluestack/vstack';
 import {
   Avatar,
   Button,
@@ -128,10 +125,10 @@ export default function DonorHome() {
       />
 
       {searching ? (
-        <VStack space="md">
+        <View className="gap-3">
           <SectionHeader title={t('donor.searchResults')} />
           {search.isFetching && !search.data ? (
-            <Spinner color={colors.primary} />
+            <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
           ) : search.data && (search.data.campaigns.length || search.data.requests.length) ? (
             <>
               {search.data.campaigns.length ? (
@@ -163,10 +160,10 @@ export default function DonorHome() {
               title={t('common.noResults', { query: query.trim() })}
             />
           )}
-        </VStack>
+        </View>
       ) : (
         <>
-          <VStack space="md">
+          <View className="gap-3">
             <SectionHeader
               title={t('donor.yourDonations')}
               action={{
@@ -195,7 +192,7 @@ export default function DonorHome() {
               }}
             >
               {(list) => (
-                <VStack space="sm" testID="home-donations">
+                <View className="gap-2" testID="home-donations">
                   {list.slice(0, 3).map((d) => {
                     const badge = donationBadge(d);
                     return (
@@ -211,10 +208,10 @@ export default function DonorHome() {
                       />
                     );
                   })}
-                </VStack>
+                </View>
               )}
             </QueryView>
-          </VStack>
+          </View>
 
           <ListItem
             icon="pin"
@@ -271,15 +268,15 @@ export default function DonorHome() {
             ]}
           />
 
-          <VStack space="md">
+          <View className="gap-3">
             <SectionHeader title={t('donor.urgentNow')} />
             <QueryView
               query={campaigns}
               loading={
-                <HStack space="md">
+                <View className="flex-row gap-3">
                   <SkeletonCard />
                   <SkeletonCard />
-                </HStack>
+                </View>
               }
               isEmpty={(d) => d.length === 0}
               empty={{
@@ -301,9 +298,9 @@ export default function DonorHome() {
                 />
               )}
             </QueryView>
-          </VStack>
+          </View>
 
-          <VStack space="md">
+          <View className="gap-3">
             <SectionHeader
               title={t('donor.reliefNeeded')}
               action={{
@@ -329,31 +326,31 @@ export default function DonorHome() {
             >
               {(list) => list.slice(0, 3).map((r) => <OpenRequestItem key={r.id} r={r} />)}
             </QueryView>
-          </VStack>
+          </View>
 
-          <VStack space="md">
+          <View className="gap-3">
             <SectionHeader title={t('donor.yourImpact')} />
             <QueryView
               query={impact}
               loading={
-                <HStack space="sm">
+                <View className="flex-row gap-2">
                   {[0, 1, 2].map((i) => (
                     <View key={i} className="flex-1">
                       <Skeleton height={72} radius={12} />
                     </View>
                   ))}
-                </HStack>
+                </View>
               }
             >
               {(i) => (
-                <HStack space="sm" testID="impact-stats">
+                <View className="flex-row gap-2" testID="impact-stats">
                   <StatCard value={String(i.donations)} label={t('donor.statDonations')} />
                   <StatCard value={String(i.familiesHelped)} label={t('donor.statFamilies')} />
                   <StatCard value={formatPHPCompact(i.totalGiven)} label={t('donor.statGiven')} />
-                </HStack>
+                </View>
               )}
             </QueryView>
-          </VStack>
+          </View>
         </>
       )}
     </Screen>

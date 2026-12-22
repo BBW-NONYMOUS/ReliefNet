@@ -1,22 +1,23 @@
-import { forwardRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
-import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import { TextInput, type TextInputProps } from 'react-native';
-
 import {
-  FormControl,
-  FormControlError,
-  FormControlErrorText,
-  FormControlHelper,
-  FormControlHelperText,
-  FormControlLabel,
-  FormControlLabelText,
-} from '@/components/gluestack/form-control';
-import { Input, InputField, InputSlot } from '@/components/gluestack/input';
+  forwardRef,
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
+import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
+
+import { Input } from '@/components/reusables/input';
+import { Label } from '@/components/reusables/label';
 import { t } from '@/i18n';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import { colors } from '@/theme/tokens';
 
 import { Icon } from './Icon';
+import { Text } from './Text';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -33,9 +34,15 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   testID?: string;
 }
 
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') ref(value);
+  else if (ref) (ref as RefObject<T | null>).current = value;
+}
+
 /**
- * gluestack-ui FormControl + Input in the RELIEFNET palette. 48px min height,
- * primary focus ring, danger error ring. Grows for multiline and large Dynamic Type.
+ * React Native Reusables Label + Input in the RELIEFNET palette. 52px min
+ * height, 2px primary focus ring, 2px danger error ring, muted when read-only.
+ * Grows for multiline and large Dynamic Type. Tapping the label focuses the field.
  */
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
   {
@@ -51,44 +58,53 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
     inputClassName,
     fieldClassName,
     testID,
+    onFocus,
+    onBlur,
     ...props
   },
   ref,
 ) {
   const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
+  const input = useRef<TextInput | null>(null);
+  const setInput = useCallback(
+    (node: TextInput | null) => {
+      input.current = node;
+      assignRef(ref, node);
+    },
+    [ref],
+  );
+  const ring = Boolean(error) || focused;
 
   return (
-    <FormControl
-      isInvalid={Boolean(error)}
-      isDisabled={!editable}
-      className={cn('gap-1.5', className)}
-    >
+    <View className={cn('gap-1.5', className)}>
       {label ? (
-        <FormControlLabel className="mb-0">
-          <FormControlLabelText
-            className="font-semibold text-[14px] leading-5 text-text-secondary"
-            nativeID={testID ? `${testID}-label` : undefined}
-          >
-            {label}
-          </FormControlLabelText>
-        </FormControlLabel>
+        <Label
+          nativeID={testID ? `${testID}-label` : undefined}
+          onPress={() => input.current?.focus()}
+          disabled={!editable}
+          className="font-semibold text-[14px] leading-5 text-text-secondary"
+        >
+          {label}
+        </Label>
       ) : null}
-      <Input
-        isInvalid={Boolean(error)}
-        isDisabled={!editable}
+      <View
         className={cn(
-          'h-auto min-h-[52px] gap-2 rounded-input border-border-strong bg-card px-3.5 shadow-none',
-          'data-[focus=true]:border-2 data-[focus=true]:border-primary data-[focus=true]:px-[13px]',
-          'data-[invalid=true]:border-2 data-[invalid=true]:border-danger data-[invalid=true]:px-[13px]',
-          'data-[disabled=true]:bg-muted data-[disabled=true]:opacity-100',
+          'min-h-[52px] flex-row items-center gap-2 rounded-input border border-border-strong bg-card px-3.5 shadow-sm shadow-black/5',
+          // 2px rings keep the text in place by trimming 1px of padding.
+          ring && 'border-2 px-[13px]',
+          focused && 'border-primary',
+          error && 'border-danger',
+          !editable && 'bg-muted',
           multiline && 'items-start py-3',
           fieldClassName,
         )}
       >
-        {left ? <InputSlot>{left}</InputSlot> : null}
-        <InputField
-          ref={ref as unknown as Ref<TextInputProps>}
+        {left ? <View className="items-center justify-center">{left}</View> : null}
+        <Input
+          ref={setInput}
           testID={testID}
+          editable={editable}
           accessibilityLabel={label}
           aria-label={props['aria-label'] ?? props.accessibilityLabel ?? label}
           accessibilityHint={error ?? helper}
@@ -97,51 +113,53 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           placeholderTextColor={colors['text-secondary']}
           selectionColor={colors.primary}
           textAlignVertical={multiline ? 'top' : 'center'}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
           className={cn(
-            'h-auto py-3 font-regular text-[16px] leading-[22px] text-text',
+            'h-auto flex-1 border-0 bg-transparent px-0 py-3 font-regular text-[16px] leading-[22px] text-text opacity-100 shadow-none sm:h-auto placeholder:text-text-secondary',
+            'web:outline-none web:focus-visible:ring-0',
             multiline && 'min-h-24 py-0',
             inputClassName,
           )}
           {...props}
         />
         {secure ? (
-          <InputSlot
+          <Pressable
             accessibilityRole="button"
             accessibilityLabel={hidden ? t('common.showPassword') : t('common.hidePassword')}
-            accessibilityElementsHidden={false}
-            tabIndex={0}
             disabled={!editable}
             accessibilityState={{ disabled: !editable }}
             onPress={() => {
               if (editable) setHidden((h) => !h);
             }}
             hitSlop={10}
-            className="-mr-2.5 h-11 w-11 rounded-full"
+            className="-mr-2.5 h-11 w-11 items-center justify-center rounded-full active:bg-muted"
           >
             <Icon name={hidden ? 'eye' : 'eyeOff'} size={20} color="text-secondary" />
-          </InputSlot>
+          </Pressable>
         ) : right ? (
-          <InputSlot>{right}</InputSlot>
+          <View className="items-center justify-center">{right}</View>
         ) : null}
-      </Input>
+      </View>
       {error ? (
-        <FormControlError className="mt-0 items-start gap-1.5" accessibilityLiveRegion="polite">
+        <View className="flex-row items-start gap-1.5" accessibilityLiveRegion="polite">
           <Icon name="info" size={14} color="danger" />
-          <FormControlErrorText
-            className="flex-1 text-[13px] leading-[18px] text-danger-ink"
-            selectable
-          >
+          <Text variant="label" tone="danger" className="flex-1" selectable>
             {error}
-          </FormControlErrorText>
-        </FormControlError>
+          </Text>
+        </View>
       ) : helper ? (
-        <FormControlHelper className="mt-0">
-          <FormControlHelperText className="text-[13px] leading-[18px] text-text-secondary">
-            {helper}
-          </FormControlHelperText>
-        </FormControlHelper>
+        <Text variant="label" tone="secondary">
+          {helper}
+        </Text>
       ) : null}
-    </FormControl>
+    </View>
   );
 });
 

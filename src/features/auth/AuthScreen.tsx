@@ -12,18 +12,15 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button as GSButton } from '@/components/gluestack/button';
-import { Divider } from '@/components/gluestack/divider';
-import { Heading } from '@/components/gluestack/heading';
-import { HStack } from '@/components/gluestack/hstack';
-import { Link, LinkText } from '@/components/gluestack/link';
-import { VStack } from '@/components/gluestack/vstack';
 import { AssetImage } from '@/components/illustrations/AssetImage';
 import { ReliefArtwork, type ReliefArtworkKind } from '@/components/illustrations/ReliefArtwork';
+import { Button as RNRButton } from '@/components/reusables/button';
+import { Separator } from '@/components/reusables/separator';
+import { Text as RNRText } from '@/components/reusables/text';
 import { Button, Icon, Reveal, Text, type ButtonProps } from '@/components/ui';
 import { ControlledTextField, type ControlledTextFieldProps } from '@/components/ui/TextField';
 import { useT } from '@/i18n';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import { AnimatedView } from '@/lib/motion';
 import { colors } from '@/theme/tokens';
 
@@ -58,7 +55,7 @@ function Floating({ children }: { children: ReactNode }) {
 }
 
 /**
- * gluestack-ui style authentication page: white canvas, compact brand mark,
+ * React Native Reusables authentication page: white canvas, compact brand mark,
  * bold heading with a muted subtitle, and a narrow centred form column.
  * Header and form blocks rise in on a short stagger.
  *
@@ -100,16 +97,16 @@ export function AuthScreen({
     >
       {back ? (
         <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 12 }}>
-          <GSButton
+          <RNRButton
             variant="ghost"
             size="icon"
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
             onPress={onBack ?? leave}
-            className="h-11 w-11 self-start rounded-full data-[active=true]:bg-muted"
+            className="h-12 w-12 self-start rounded-full border-0 active:bg-muted"
           >
             <Icon name="back" size={24} />
-          </GSButton>
+          </RNRButton>
         </View>
       ) : null}
       <ScrollView
@@ -124,8 +121,8 @@ export function AuthScreen({
           paddingBottom: footer ? 24 : insets.bottom + 40,
         }}
       >
-        <VStack space="xl" className="w-full max-w-[420px] self-center">
-          <VStack space={compact ? 'xs' : 'sm'} className="items-center pb-1">
+        <View className="w-full max-w-[420px] gap-5 self-center">
+          <View className={cn('items-center pb-1', compact ? 'gap-1' : 'gap-2')}>
             <Reveal index={0}>
               {artwork ? (
                 <Floating>
@@ -136,13 +133,13 @@ export function AuthScreen({
               )}
             </Reveal>
             <Reveal index={1}>
-              <Heading
-                size="2xl"
-                className="text-center font-bold text-[26px] leading-[32px] text-text"
+              <RNRText
+                role="heading"
+                className="text-center font-display text-[26px] leading-[32px] text-text"
                 accessibilityRole="header"
               >
                 {title}
-              </Heading>
+              </RNRText>
             </Reveal>
             {subtitle ? (
               <Reveal index={2}>
@@ -155,13 +152,13 @@ export function AuthScreen({
                 </Text>
               </Reveal>
             ) : null}
-          </VStack>
+          </View>
           {Children.toArray(children).map((child, i) => (
             <Reveal key={isValidElement(child) ? child.key : i} index={3 + i}>
               {child}
             </Reveal>
           ))}
-        </VStack>
+        </View>
       </ScrollView>
       {footer ? (
         <View
@@ -186,17 +183,17 @@ export function AuthTextField<T extends FieldValues>(props: ControlledTextFieldP
 /** "── or ──" separator between the form and social sign-in. */
 export function AuthDivider({ label }: { label: string }) {
   return (
-    <HStack space="md" className="items-center">
-      <Divider className="flex-1" />
+    <View className="flex-row items-center gap-3">
+      <Separator className="flex-1" />
       <Text variant="footnote" tone="secondary">
         {label}
       </Text>
-      <Divider className="flex-1" />
-    </HStack>
+      <Separator className="flex-1" />
+    </View>
   );
 }
 
-/** "New here? Create an account" footer row with a gluestack Link. */
+/** "New here? Create an account" footer row with a React Native Reusables link button. */
 export function AuthFooterLink({
   prompt,
   label,
@@ -209,15 +206,18 @@ export function AuthFooterLink({
   className?: string;
 }) {
   return (
-    <HStack space="xs" className={cn('flex-wrap items-center justify-center', className)}>
+    <View className={cn('flex-row flex-wrap items-center justify-center gap-1', className)}>
       <Text variant="footnote" tone="secondary">
         {prompt}
       </Text>
-      <Link onPress={onPress} accessibilityRole="link" className="min-h-11 justify-center">
-        <LinkText className="font-semibold text-[13px] leading-[18px] text-primary no-underline">
-          {label}
-        </LinkText>
-      </Link>
-    </HStack>
+      <RNRButton
+        variant="link"
+        onPress={onPress}
+        accessibilityRole="link"
+        className="h-auto min-h-12 justify-center border-0 px-1"
+      >
+        <RNRText className="font-semibold text-[14px] leading-5 text-primary">{label}</RNRText>
+      </RNRButton>
+    </View>
   );
 }

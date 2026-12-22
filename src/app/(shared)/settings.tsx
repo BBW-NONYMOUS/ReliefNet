@@ -1,6 +1,7 @@
+import { View } from 'react-native';
+
 import { AppHeader } from '@/components/domain';
-import { Divider } from '@/components/gluestack/divider';
-import { VStack } from '@/components/gluestack/vstack';
+import { Separator } from '@/components/reusables/separator';
 import { Card, KeyValue, Screen, SectionHeader, SegmentedControl, Text } from '@/components/ui';
 import { useUpdatePreferences } from '@/features/notifications/hooks';
 import { useLanguageStore, useT, type LanguagePref } from '@/i18n';
@@ -22,7 +23,7 @@ export default function Settings() {
       contentClassName="gap-5"
       testID="settings-screen"
     >
-      <VStack space="sm">
+      <View className="gap-2">
         <SectionHeader title={t('settings.language')} />
         <SegmentedControl<LanguagePref>
           value={pref}
@@ -34,31 +35,31 @@ export default function Settings() {
           ]}
           testID="language-switch"
         />
-      </VStack>
+      </View>
 
-      <VStack space="sm">
+      <View className="gap-2">
         <SectionHeader title={t('settings.privacyTitle')} />
         <Card variant="flat">
           <Text variant="footnote" tone="secondary">
             {t('settings.privacyBody')}
           </Text>
         </Card>
-      </VStack>
+      </View>
 
-      <VStack space="sm">
+      <View className="gap-2">
         <SectionHeader title={t('settings.about')} />
         <Card className="gap-3">
           <KeyValue
             label={t('common.appName')}
             value={t('settings.version', { version: env.appVersion })}
           />
-          <Divider />
+          <Separator />
           <KeyValue
             label={t('settings.backend')}
             value={env.apiUrl || t('settings.backendUnset')}
           />
         </Card>
-      </VStack>
+      </View>
     </Screen>
   );
 }

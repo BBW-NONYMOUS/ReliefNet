@@ -1,14 +1,12 @@
 import { useCallback, useId, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { FadeIn, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
 import {
-  Modal,
-  ModalBackdrop,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-} from '@/components/gluestack/modal';
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/components/reusables/alert-dialog';
 import { useT } from '@/i18n';
 import { colors } from '@/theme/tokens';
 
@@ -43,6 +41,13 @@ export function FeedbackDialog(props: FeedbackDialogProps) {
   return props.visible ? <DialogSurface {...props} /> : null;
 }
 
+/**
+ * React Native Reusables AlertDialog (navy scrim, zoom-in card) carrying the
+ * RELIEFNET feedback layout: tinted status icon, title, message, then a primary
+ * action and an optional safe/cancel action. The scrim never dismisses; Android
+ * back, the iOS escape gesture and the close button do, except while an action
+ * is running or a payment is processing.
+ */
 function DialogSurface({
   kind,
   title,
@@ -57,17 +62,18 @@ function DialogSurface({
   const { t } = useT();
   const titleId = useId();
   const messageId = useId();
-  const reduced = useReducedMotion();
   const [pending, setPending] = useState<'primary' | 'secondary' | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const actionLock = useRef(false);
   const safeFocus = useRef<ComponentRef<typeof Button>>(null);
-  // Portals can mount their actions after the modal's initial-focus effect.
+  // The portal can mount the actions after the dialog's own focus effect, so
+  // move focus to the safe action once it exists (web keyboard users).
   const focusSafeAction = useCallback((node: ComponentRef<typeof Button> | null) => {
     safeFocus.current = node;
     if (node)
       requestAnimationFrame(() => {
-        if (safeFocus.current === node && 'focus' in node && typeof node.focus === 'function') node.focus();
+        if (safeFocus.current === node && 'focus' in node && typeof node.focus === 'function')
+          node.focus();
       });
   }, []);
   const look = kind === 'confirm' && primary?.destructive ? appearance.warning : appearance[kind];
@@ -94,30 +100,23 @@ function DialogSurface({
   const cancel = secondary ?? (kind === 'confirm' ? { label: t('common.cancel') } : undefined);
 
   return (
-    <Modal
-      isOpen
-      onClose={close}
-      initialFocusRef={safeFocus}
-      closeOnOverlayClick={false}
-      isKeyboardDismissable={!blocked}
-      testID={testID}
+    <AlertDialog
+      open
+      onOpenChange={(open) => {
+        // Android back lands here; close() ignores it while blocked.
+        if (!open) close();
+      }}
     >
-      {/* Let the portal remove its nodes; exit animations can remove web nodes twice. */}
-      <ModalBackdrop exiting={undefined} className="bg-[#0D2038]/60" />
-      <ModalContent
+      <AlertDialogContent
+        testID={testID}
         accessibilityViewIsModal
         accessibilityLabel={title}
         aria-labelledby={titleId}
         aria-describedby={message ? messageId : undefined}
-        className="max-h-[85%] w-[90%] max-w-[400px] items-stretch rounded-[28px] border border-border bg-card p-0 shadow-hard-4"
-        entering={
-          reduced
-            ? FadeIn.duration(160)
-            : ZoomIn.duration(220).withInitialValues({ transform: [{ scale: 0.96 }] })
-        }
-        exiting={undefined}
+        onAccessibilityEscape={close}
+        className="max-h-[85%] w-[90%] max-w-[400px] items-stretch gap-0 overflow-hidden rounded-[28px] border border-border bg-card p-0 shadow-lg shadow-black/20"
       >
-        <ModalHeader className="items-start px-6 pt-6">
+        <View className="flex-row items-start justify-between px-6 pt-6">
           <View
             className="h-16 w-16 items-center justify-center rounded-[22px]"
             style={{ backgroundColor: look.background }}
@@ -143,21 +142,22 @@ function DialogSurface({
               <Icon name="close" size={20} color="text-secondary" />
             </Pressable>
           ) : null}
-        </ModalHeader>
-        <ModalBody className="m-0 px-6 pb-5 pt-5" style={{ flexGrow: 0, flexShrink: 1 }}>
-          <Text
-            variant="title2"
-            weight="bold"
+        </View>
+        <View className="px-6 pb-5 pt-5" style={{ flexGrow: 0, flexShrink: 1 }}>
+          <AlertDialogTitle
             nativeID={titleId}
             accessibilityRole="header"
-            className="mb-2 leading-7"
+            className="mb-2 font-bold text-title2 leading-7 text-text"
           >
             {title}
-          </Text>
+          </AlertDialogTitle>
           {message ? (
-            <Text nativeID={messageId} variant="body" tone="secondary" className="leading-6">
+            <AlertDialogDescription
+              nativeID={messageId}
+              className="font-regular text-body leading-6 text-text-secondary"
+            >
               {message}
-            </Text>
+            </AlertDialogDescription>
           ) : null}
           {children ? <View className="mt-4">{children}</View> : null}
           {actionError ? (
@@ -171,7 +171,7 @@ function DialogSurface({
               {actionError}
             </Text>
           ) : null}
-        </ModalBody>
+        </View>
         {kind !== 'loading' ? (
           <View className="gap-2.5 border-t border-border bg-bg/60 px-6 py-5">
             <Button
@@ -197,8 +197,8 @@ function DialogSurface({
             ) : null}
           </View>
         ) : null}
-      </ModalContent>
-    </Modal>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
