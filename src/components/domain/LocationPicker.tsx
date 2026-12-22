@@ -1,12 +1,11 @@
-import { View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { Camera, Map, Marker, type PressEvent } from '@maplibre/maplibre-react-native';
+import { View, type NativeSyntheticEvent } from 'react-native';
 
-import { MapIllustration } from '@/components/illustrations';
 import { AssetImage } from '@/components/illustrations/AssetImage';
 import { Icon, Text } from '@/components/ui';
 import { t } from '@/i18n';
-import { env } from '@/lib/env';
-import { colors } from '@/theme/tokens';
+
+import { MAP_STYLE_URL, toLngLat } from './openFreeMap';
 
 export interface LatLng {
   lat: number;
@@ -21,10 +20,7 @@ export interface LocationPickerProps {
   height?: number;
 }
 
-/**
- * Map preview with a draggable pin. Without a Google Maps key on Android the
- * map would render blank, so we show the illustrated map and the coordinates.
- */
+/** OpenFreeMap preview with a pin; tap or long-press the map to move it. */
 export function LocationPicker({
   value,
   fallbackCenter,
@@ -32,79 +28,28 @@ export function LocationPicker({
   height = 160,
 }: LocationPickerProps) {
   const center = value ?? fallbackCenter;
-
-  if (!env.mapsEnabled) {
-    return (
-      <View className="gap-2">
-        <View style={{ height }} className="overflow-hidden rounded-[14px] bg-muted">
-          <MapIllustration />
-        </View>
-        <Coords value={value} />
-        <Text variant="label" tone="secondary">
-          {t('resident.mapUnavailable')}
-        </Text>
-      </View>
-    );
-  }
+  const pick = (e: NativeSyntheticEvent<PressEvent>) => {
+    const [lng, lat] = e.nativeEvent.lngLat;
+    onChange({ lat, lng });
+  };
 
   return (
     <View className="gap-2">
       <View style={{ height }} className="overflow-hidden rounded-[14px] bg-muted">
-        <MapView
-          key={value ? 'fixed' : 'fallback'}
-          provider={process.env.EXPO_OS === 'android' ? PROVIDER_GOOGLE : undefined}
+        <Map
           style={{ flex: 1 }}
-          initialRegion={{
-            latitude: center.lat,
-            longitude: center.lng,
-            latitudeDelta: 0.006,
-            longitudeDelta: 0.006,
-          }}
-          region={
-            value
-              ? {
-                  latitude: value.lat,
-                  longitude: value.lng,
-                  latitudeDelta: 0.006,
-                  longitudeDelta: 0.006,
-                }
-              : undefined
-          }
-          onPress={(e) =>
-            onChange({
-              lat: e.nativeEvent.coordinate.latitude,
-              lng: e.nativeEvent.coordinate.longitude,
-            })
-          }
-          onLongPress={(e) =>
-            onChange({
-              lat: e.nativeEvent.coordinate.latitude,
-              lng: e.nativeEvent.coordinate.longitude,
-            })
-          }
-          showsUserLocation
-          showsMyLocationButton={false}
-          showsCompass
-          showsScale
-          loadingEnabled
-          loadingIndicatorColor={colors.primary}
-          toolbarEnabled={false}
+          mapStyle={MAP_STYLE_URL}
+          logo={false}
+          compass
+          onPress={pick}
+          onLongPress={pick}
           accessibilityLabel={t('resident.affectedArea')}
         >
-          <Marker
-            draggable
-            coordinate={{ latitude: center.lat, longitude: center.lng }}
-            anchor={{ x: 0.5, y: 1 }}
-            onDragEnd={(e) =>
-              onChange({
-                lat: e.nativeEvent.coordinate.latitude,
-                lng: e.nativeEvent.coordinate.longitude,
-              })
-            }
-          >
+          <Camera center={toLngLat(center)} zoom={16} duration={300} />
+          <Marker id="picked" lngLat={toLngLat(center)} anchor="bottom">
             <AssetImage name="pin_urgent_request" width={36} height={44} />
           </Marker>
-        </MapView>
+        </Map>
       </View>
       <Coords value={value} />
       <Text variant="label" tone="secondary">

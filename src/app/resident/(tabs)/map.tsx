@@ -15,11 +15,11 @@ import {
   parsePointId,
   type MapFilter,
 } from '@/features/resident/mapPoints';
-import { useLiveLocation } from '@/features/resident/useEvacuationRoute';
+import { useEvacuationRoute, useLiveLocation } from '@/features/resident/useEvacuationRoute';
 import { incidentIcon } from '@/features/shared/labels';
 import { useT } from '@/i18n';
 import { formatRelative } from '@/lib/format';
-import { formatDistance, haversineM } from '@/services/routing';
+import { formatDistance, formatDuration, haversineM, type Route } from '@/services/routing';
 import { colors } from '@/theme/tokens';
 
 import type { ActiveAlert } from '@/features/resident/api';
@@ -69,6 +69,14 @@ export default function ResidentMap() {
     selected?.kind === 'alert' ? alerts.data?.find((a) => a.id === selected.id) : undefined;
   const selectedCenter =
     selected?.kind === 'center' ? centers.find((c) => c.id === selected.id) : undefined;
+  // Walking route to a picked evacuation centre, drawn on the map (OSRM road route,
+  // straight-line estimate when routing is unreachable).
+  const routeQuery = useEvacuationRoute(
+    me,
+    selectedCenter ? { lat: selectedCenter.lat, lng: selectedCenter.lng } : null,
+    'walk',
+  );
+  const route = selectedCenter ? (routeQuery.data ?? null) : null;
   const selectedReport =
     selected?.kind === 'report' ? reports.data?.find((r) => r.id === selected.id) : undefined;
 
@@ -104,6 +112,7 @@ export default function ResidentMap() {
             selectedId={selectedId}
             onSelect={setSelectedId}
             userLocation={me}
+            route={route}
             testID="area-map"
           />
         )}
@@ -112,7 +121,13 @@ export default function ResidentMap() {
           {selectedAlert ? (
             <AlertCard alert={selectedAlert} onClose={() => setSelectedId(null)} />
           ) : selectedCenter ? (
-            <CenterCard center={selectedCenter} me={me} onClose={() => setSelectedId(null)} />
+            <CenterCard
+              center={selectedCenter}
+              me={me}
+              route={route}
+              routeLoading={routeQuery.isFetching}
+              onClose={() => setSelectedId(null)}
+            />
           ) : selectedReport ? (
             <ReportCard report={selectedReport} onClose={() => setSelectedId(null)} />
           ) : (
@@ -286,17 +301,35 @@ function AlertCard({ alert, onClose }: { alert: ActiveAlert; onClose: () => void
 function CenterCard({
   center,
   me,
+  route,
+  routeLoading,
   onClose,
 }: {
   center: EvacuationCenter;
   me: Coords | null;
+  route: Route | null;
+  routeLoading: boolean;
   onClose: () => void;
 }) {
   const { t } = useT();
   const capacity = t('resident.capacity', { count: center.capacity });
-  const away = me
-    ? t('resident.away', { distance: formatDistance(haversineM(me, { lat: center.lat, lng: center.lng })) })
-    : null;
+  const away = route
+    ? t('resident.routeSummary', {
+        distance: formatDistance(route.distanceM),
+        duration: formatDuration(route.durationS),
+      })
+    : me
+      ? t('resident.away', { distance: formatDistance(haversineM(me, { lat: center.lat, lng: center.lng })) })
+      : null;
+  const routeNote = !me
+    ? null
+    : route
+      ? route.source === 'road'
+        ? t('resident.routeFollowsRoads')
+        : t('resident.routeStraightLine')
+      : routeLoading
+        ? t('resident.routeLoading')
+        : null;
   return (
     <PinCard
       icon="shelter"
@@ -311,6 +344,11 @@ function CenterCard({
       onClose={onClose}
       testID="map-card-center"
     >
+      {routeNote ? (
+        <Text variant="label" tone="secondary" testID="map-route-note">
+          {routeNote}
+        </Text>
+      ) : null}
       <Button
         title={t('map.getDirections')}
         variant="primary"

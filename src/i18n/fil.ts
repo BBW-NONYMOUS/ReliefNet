@@ -337,7 +337,7 @@ const fil: Translations = {
     allowLocation: 'Payagan ang lokasyon',
     notNow: 'Hindi ngayon',
     locationDenied: 'Naka-off ang lokasyon. I-drag ang pin o i-type ang lokasyon.',
-    dragPin: 'I-tap ang mapa o i-drag ang pin sa eksaktong lugar.',
+    dragPin: 'I-tap ang mapa para ilipat ang pin sa eksaktong lugar.',
     mapUnavailable:
       'Kailangan ng Google Maps key sa Android para sa mapa. Kasama pa rin ang GPS coordinates.',
     coords: '{{lat}}, {{lng}}',

@@ -28,7 +28,7 @@ In the GitHub repository: **Settings → Secrets and variables → Actions**.
 
 | Name | Required | Value |
 |---|---|---|
-| `GOOGLE_MAPS_API_KEY` | recommended | Key with "Maps SDK for Android" enabled. Without it the map screens show a static illustration. |
+| `GOOGLE_MAPS_API_KEY` | not needed | Maps use MapLibre with free OpenFreeMap tiles, so no Google key is required. |
 | `SENTRY_DSN` | no | Crash reporting. |
 | `SENTRY_AUTH_TOKEN` | no | Source map upload. Without it the upload is skipped. |
 | `ANDROID_KEYSTORE_BASE64` | for Play Store | Release keystore, base64-encoded (see below). |

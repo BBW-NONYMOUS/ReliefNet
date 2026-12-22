@@ -1,15 +1,16 @@
+import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import { useEffect, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
-import { MapIllustration } from '@/components/illustrations';
 import { AssetImage } from '@/components/illustrations/AssetImage';
-import { Icon, Text, type IconName } from '@/components/ui';
+import { Icon, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
-import { env } from '@/lib/env';
 import { colors } from '@/theme/tokens';
 
+import { MAP_STYLE_URL, RouteLine, UserDot, boundsOf, toLngLat } from './openFreeMap';
+
 import type { Coords } from '@/services/location';
+import type { Route } from '@/services/routing';
 
 export type MapPointKind = 'alert' | 'center' | 'report';
 
@@ -32,113 +33,89 @@ export interface AreaMapProps {
   onSelect: (id: string | null) => void;
   /** Resident's last fix; null until located or when denied. */
   userLocation: Coords | null;
+  /** Road route from the resident to the selected evacuation centre, when known. */
+  route?: Route | null;
   testID?: string;
 }
 
 const FIT_PADDING = { top: 72, right: 48, bottom: 200, left: 48 };
+/** Sultan Kudarat, used only until we have a pin or a GPS fix. */
+const DEFAULT_CENTER: Coords = { lat: 6.5, lng: 124.4 };
 
 /**
- * Full-height map of the resident's area: active alerts, evacuation centres
- * and their own reports. Falls back to the illustration on Android builds
- * without a Google Maps key (see env.mapsEnabled).
+ * Full-height OpenFreeMap map of the resident's area: active alerts,
+ * evacuation centres, their own reports and the route to a picked centre.
  */
-export function AreaMap({ points, selectedId, onSelect, userLocation, testID }: AreaMapProps) {
-  const map = useRef<MapView>(null);
+export function AreaMap({ points, selectedId, onSelect, userLocation, route, testID }: AreaMapProps) {
+  const camera = useRef<CameraRef>(null);
   const ready = useRef(false);
+  // Marker taps also reach the map's onPress on some platforms; ignore that echo.
+  const markerPressedAt = useRef(0);
 
   const fit = () => {
-    if (!ready.current || !map.current) return;
-    const pts: Coords[] = points.map((p) => ({ lat: p.lat, lng: p.lng }));
+    if (!ready.current || !camera.current) return;
+    const pts: Coords[] = route?.coords.length ? [...route.coords] : points.map((p) => ({ lat: p.lat, lng: p.lng }));
     if (userLocation) pts.push(userLocation);
-    const only = pts.length === 1 ? pts[0] : undefined;
-    if (only) {
-      map.current.animateToRegion(
-        { latitude: only.lat, longitude: only.lng, latitudeDelta: 0.01, longitudeDelta: 0.01 },
-        400,
-      );
+    if (pts.length === 1) {
+      camera.current.flyTo({ center: toLngLat(pts[0]!), zoom: 15, duration: 400 });
       return;
     }
-    if (pts.length === 0) return;
-    map.current.fitToCoordinates(
-      pts.map((p) => ({ latitude: p.lat, longitude: p.lng })),
-      { edgePadding: FIT_PADDING, animated: true },
-    );
+    const bounds = boundsOf(pts);
+    if (bounds) camera.current.fitBounds(bounds, { padding: FIT_PADDING, duration: 500 });
   };
 
-  // Re-frame when the set of pins changes (filter switch, new alert) or we first locate.
+  // Re-frame when the set of pins changes (filter switch, new alert), we first locate, or a route arrives.
   const pinKey = points.map((p) => p.id).join('|');
   const located = Boolean(userLocation);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(fit, [pinKey, located]);
+  useEffect(fit, [pinKey, located, route]);
 
   // Centre on a pin picked from outside the map (e.g. the summary card list).
   useEffect(() => {
     const p = points.find((x) => x.id === selectedId);
-    if (!p || !ready.current || !map.current) return;
-    map.current.animateCamera({ center: { latitude: p.lat, longitude: p.lng } }, { duration: 300 });
+    if (!p || !ready.current || !camera.current || route) return;
+    camera.current.easeTo({ center: [p.lng, p.lat], duration: 300 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
-  if (!env.mapsEnabled) {
-    return (
-      <View className="flex-1 gap-2 px-4" testID={testID}>
-        <View className="flex-1 overflow-hidden rounded-card bg-muted">
-          <MapIllustration />
-        </View>
-        <Text variant="label" tone="secondary">
-          {t('map.unavailable')}
-        </Text>
-      </View>
-    );
-  }
-
   const first = points[0];
-  const initial = userLocation ?? (first ? { lat: first.lat, lng: first.lng } : null);
+  const initial = userLocation ?? (first ? { lat: first.lat, lng: first.lng } : DEFAULT_CENTER);
 
   return (
     <View className="flex-1 bg-muted" testID={testID}>
-      <MapView
-        ref={map}
-        provider={process.env.EXPO_OS === 'android' ? PROVIDER_GOOGLE : undefined}
+      <Map
         style={{ flex: 1 }}
-        initialRegion={
-          initial
-            ? {
-                latitude: initial.lat,
-                longitude: initial.lng,
-                latitudeDelta: 0.03,
-                longitudeDelta: 0.03,
-              }
-            : undefined
-        }
-        onMapReady={() => {
+        mapStyle={MAP_STYLE_URL}
+        logo={false}
+        compass
+        scaleBar
+        onDidFinishLoadingMap={() => {
           ready.current = true;
           fit();
         }}
-        onPress={(e) => {
-          // Taps on a marker also bubble here on iOS; only clear on open map.
-          if (e.nativeEvent.action !== 'marker-press') onSelect(null);
+        onPress={() => {
+          if (Date.now() - markerPressedAt.current > 400) onSelect(null);
         }}
-        showsUserLocation
-        showsMyLocationButton={false}
-        showsCompass
-        showsScale
-        loadingEnabled
-        loadingIndicatorColor={colors.primary}
-        toolbarEnabled={false}
-        moveOnMarkerPress={false}
         accessibilityLabel={t('map.label')}
       >
+        <Camera
+          ref={camera}
+          initialViewState={{ center: toLngLat(initial), zoom: userLocation || first ? 14 : 9 }}
+        />
+        <RouteLine route={route ?? null} />
+        <UserDot at={userLocation} />
         {points.map((p) => {
           const selected = p.id === selectedId;
           return (
             <Marker
               key={p.id}
-              identifier={p.id}
-              coordinate={{ latitude: p.lat, longitude: p.lng }}
-              anchor={{ x: 0.5, y: p.kind === 'center' ? 1 : 0.5 }}
-              zIndex={selected ? 20 : p.kind === 'alert' ? 10 : 5}
-              onPress={() => onSelect(p.id)}
+              id={p.id}
+              lngLat={[p.lng, p.lat]}
+              anchor={p.kind === 'center' ? 'bottom' : 'center'}
+              onPress={() => {
+                markerPressedAt.current = Date.now();
+                onSelect(p.id);
+              }}
               accessibilityLabel={p.title}
             >
               {p.kind === 'center' ? (
@@ -153,7 +130,7 @@ export function AreaMap({ points, selectedId, onSelect, userLocation, testID }: 
             </Marker>
           );
         })}
-      </MapView>
+      </Map>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('map.showAll')}
