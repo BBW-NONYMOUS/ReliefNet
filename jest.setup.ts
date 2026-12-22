@@ -63,7 +63,7 @@ jest.mock('react-native-reanimated', () => ({
   useReducedMotion: () => false,
 }));
 
-// react-aria (pulled in by gluestack-ui) probes `window.screen` at import time
+// Some web-oriented libraries probe `window.screen` at import time
 // when NODE_ENV=test; the React Native Jest environment has a `window` without it.
 const g = globalThis as { window?: { screen?: unknown } };
 if (g.window && !g.window.screen) {

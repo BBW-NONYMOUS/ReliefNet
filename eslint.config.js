@@ -25,11 +25,14 @@ module.exports = defineConfig([
     },
   },
   {
-    // Vendored gluestack-ui source: kept as upstream ships it rather than hand-edited.
-    files: ['src/components/gluestack/**'],
+    // Vendored Reacticx source (npx reacticx add): kept close to upstream so `reacticx diff`
+    // stays readable. It writes Reanimated shared values (`sv.value = …`) and reads refs in
+    // gesture/animation code, which the React Compiler lint rules flag but Reanimated expects.
+    files: ['src/components/reacticx/**'],
     rules: {
-      'react-hooks/rules-of-hooks': 'off',
+      'react/display-name': 'off',
       'react-hooks/immutability': 'off',
+      'react-hooks/refs': 'off',
     },
   },
   {

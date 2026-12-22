@@ -1,0 +1,21 @@
+{
+  "$schema": "https://reacticx.com/schema/component.config.json",
+  "outDir": "src/components/reacticx",
+  "structure": "category",
+  "typescript": true,
+  "aliases": {
+    "components": "@/components/reacticx",
+    "utils": "@/components/reacticx/utils",
+    "hooks": "@/components/reacticx/hooks"
+  },
+  "paths": {
+    "utils": "src/components/reacticx/utils",
+    "hooks": "src/components/reacticx/hooks",
+    "types": "src/components/reacticx/types",
+    "examples": "src/components/reacticx/examples"
+  },
+  "include": { "types": false, "examples": false, "dependencies": true },
+  "overwrite": false,
+  "packageManager": "npm",
+  "installDependencies": "never"
+}
