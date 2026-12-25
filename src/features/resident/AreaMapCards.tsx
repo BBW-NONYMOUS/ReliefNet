@@ -2,10 +2,15 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Button, Card, Icon, StatusBadge, Text, type IconName } from '@/components/ui';
+import { Button, Card, ChipGroup, Icon, StatusBadge, Text, type IconName } from '@/components/ui';
 import { useUserPlace } from '@/features/auth/hooks';
 import { useAlerts, useMyIncidents } from '@/features/resident/hooks';
-import { buildMapPoints, parsePointId } from '@/features/resident/mapPoints';
+import {
+  buildMapPoints,
+  filterPoints,
+  parsePointId,
+  type MapFilter,
+} from '@/features/resident/mapPoints';
 import { useEvacuationRoute, useLiveLocation } from '@/features/resident/useEvacuationRoute';
 import { incidentIcon } from '@/features/shared/labels';
 import { useT } from '@/i18n';
@@ -20,7 +25,8 @@ import type { EvacuationCenter, Incident } from '@/types/domain';
 /**
  * Everything the resident area map shows: active alerts, the barangay's
  * evacuation centres and the resident's own reports, plus the pin they tapped.
- * A pick whose pin has gone (alert resolved) no longer counts as selected.
+ * A pick whose pin is filtered out or has gone (alert resolved) no longer counts
+ * as selected.
  */
 export function useAreaMap(me: Coords | null) {
   const { barangay } = useUserPlace();
@@ -28,10 +34,13 @@ export function useAreaMap(me: Coords | null) {
   const reports = useMyIncidents();
 
   const centers = useMemo(() => barangay?.evacuationCenters ?? [], [barangay]);
-  const points = useMemo(
+  const all = useMemo(
     () => buildMapPoints({ alerts: alerts.data ?? [], centers, reports: reports.data ?? [] }),
     [alerts.data, centers, reports.data],
   );
+  const [filter, setFilter] = useState<MapFilter>('all');
+  const points = useMemo(() => filterPoints(all, filter), [all, filter]);
+  const count = (kind: Exclude<MapFilter, 'all'>) => all.filter((p) => p.kind === kind).length;
 
   const [pickedId, setSelectedId] = useState<string | null>(null);
   const selectedId = pickedId && points.some((p) => p.id === pickedId) ? pickedId : null;
@@ -58,12 +67,51 @@ export function useAreaMap(me: Coords | null) {
 
   return {
     points,
+    filter,
+    setFilter,
+    counts: { alert: count('alert'), center: count('center'), report: count('report') },
     selectedId,
     setSelectedId,
     selection,
     route,
     routeLoading: Boolean(center) && routeQuery.isFetching,
   };
+}
+
+/** Chips that narrow the map to alerts, evacuation centres or the resident's own reports. */
+export function MapFilterChips({
+  area,
+}: {
+  area: Pick<ReturnType<typeof useAreaMap>, 'filter' | 'setFilter' | 'counts'>;
+}) {
+  const { t } = useT();
+  const { filter, setFilter, counts } = area;
+  return (
+    <ChipGroup
+      layout="scroll"
+      value={filter}
+      onChange={setFilter}
+      options={[
+        { value: 'all', label: t('map.filterAll') },
+        {
+          value: 'alert',
+          label: t('map.filterAlerts', { count: counts.alert }),
+          icon: 'alert',
+        },
+        {
+          value: 'center',
+          label: t('map.filterCenters', { count: counts.center }),
+          icon: 'shelter',
+        },
+        {
+          value: 'report',
+          label: t('map.filterReports', { count: counts.report }),
+          icon: 'doc',
+        },
+      ]}
+      testID="map-filter"
+    />
+  );
 }
 
 export type AreaMapSelection = ReturnType<typeof useAreaMap>['selection'];

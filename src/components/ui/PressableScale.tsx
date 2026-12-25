@@ -1,13 +1,10 @@
-import { cssInterop } from 'nativewind';
 import { forwardRef } from 'react';
 import { Pressable, type PressableProps, type View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { usePressScale } from '@/lib/motion';
+import { usePressScale, withClassName } from '@/lib/motion';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-// Animated components aren't known to NativeWind; map className → style.
-cssInterop(AnimatedPressable, { className: 'style' });
+const AnimatedPressable = withClassName(Animated.createAnimatedComponent(Pressable));
 
 export interface PressableScaleProps extends PressableProps {
   className?: string;

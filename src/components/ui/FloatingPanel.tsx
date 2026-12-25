@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
+import {
   Extrapolation,
   interpolate,
   ReduceMotion,
@@ -13,6 +13,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { cn } from '@/lib/cn';
+import { AnimatedView } from '@/lib/motion';
 
 const SPRING = { damping: 22, stiffness: 220, reduceMotion: ReduceMotion.System };
 const FLING_VELOCITY = 600;
@@ -21,7 +22,7 @@ const FLING_VELOCITY = 600;
  * Frosted, see-through backdrop for UI floating over a map. Only the fill is
  * translucent; content on top stays fully opaque so it reads outdoors.
  * iOS / web blur what's behind. Android keeps a light translucent fill instead,
- * because its blur can't capture the Google Maps surface and would render black.
+ * because its blur can't capture the map surface and would render black.
  */
 export function FrostedSurface({ className, style }: { className?: string; style?: ViewStyle }) {
   return (
@@ -31,7 +32,7 @@ export function FrostedSurface({ className, style }: { className?: string; style
       style={style}
     >
       {process.env.EXPO_OS === 'android' ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.88)' }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.8)' }]} />
       ) : (
         <>
           <BlurView intensity={60} tint="systemThinMaterialLight" style={StyleSheet.absoluteFill} />
@@ -159,7 +160,7 @@ export function FloatingPanel({
         {above ? (
           <View onLayout={(e) => aboveH.set(e.nativeEvent.layout.height + 8)}>{above}</View>
         ) : null}
-        <Animated.View
+        <AnimatedView
           testID={testID}
           className="overflow-hidden rounded-[24px] border border-white/70"
           style={[{ boxShadow: '0 8px 28px rgba(18, 24, 38, 0.22)' }, panelStyle]}
@@ -187,7 +188,7 @@ export function FloatingPanel({
               {header}
             </View>
           </GestureDetector>
-          <Animated.View
+          <AnimatedView
             className="flex-1"
             style={bodyStyle}
             pointerEvents={expanded ? 'auto' : 'none'}
@@ -202,7 +203,7 @@ export function FloatingPanel({
             >
               {children}
             </ScrollView>
-          </Animated.View>
+          </AnimatedView>
           {footer ? (
             <View
               className="flex-row gap-2.5 border-t border-border/70 px-4 pb-4 pt-3"
@@ -214,7 +215,7 @@ export function FloatingPanel({
               {footer}
             </View>
           ) : null}
-        </Animated.View>
+        </AnimatedView>
       </View>
     </View>
   );

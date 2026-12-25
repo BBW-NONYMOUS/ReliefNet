@@ -45,6 +45,8 @@ export function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   if (!user) return null;
   const isResident = user.role === 'resident';
+
+  // for this was brgy hotline, but now we use the barangay hotline from the user place, or fallback to the env variable
   const hotline = barangay?.hotline ?? env.barangayHotline;
 
   const confirmLogout = () =>
@@ -106,8 +108,12 @@ export function ProfileScreen() {
         </View>
       </Pressable>
 
+      {/* Stats Card */}
+      
       {isResident ? (
-        <StatsCard
+
+      // Resident stats: household members and vulnerable members
+      <StatsCard
           stats={[
             { value: String(user.householdMembers ?? 1), label: t('profile.householdMembers') },
             { value: String(user.vulnerableMembers ?? 0), label: t('profile.vulnerableMembers') },
@@ -116,11 +122,14 @@ export function ProfileScreen() {
       ) : (
         <DonorImpact />
       )}
+{/* ----------------------------------------------------------------- */}
+
 
       {!user.verified ? (
         <StatusBadge status="Pending" label={t('profile.notVerified')} className="ml-1" />
       ) : null}
 
+{/* Emergency Hotline */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t('profile.emergencyHotlines')}, ${formatPhMobile(hotline)}`}
@@ -137,6 +146,7 @@ export function ProfileScreen() {
           <View className="h-11 w-11 items-center justify-center rounded-full bg-white/20">
             <Icon name="phone" size={20} color="inverse" />
           </View>
+
           <View className="flex-1">
             <Text variant="body" weight="bold" tone="inverse">
               {t('profile.emergencyHotlines')}
@@ -145,11 +155,14 @@ export function ProfileScreen() {
               {t('profile.emergencyHotlinesHint', { number: formatPhMobile(hotline) })}
             </Text>
           </View>
+          
           <View className="h-8 flex-row items-center gap-1 rounded-full bg-white px-3">
             <Icon name="phone" size={14} color="danger-ink" />
             <Icon name="chevronRight" size={14} color="danger-ink" />
           </View>
+        
         </LinearGradient>
+      
       </Pressable>
 
       <ListGroup title={t('profile.account')}>

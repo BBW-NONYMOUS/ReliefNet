@@ -1,5 +1,12 @@
 import { cssInterop } from 'nativewind';
-import { useCallback, useMemo } from 'react';
+import {
+  createElement,
+  forwardRef,
+  useCallback,
+  useMemo,
+  type ComponentType,
+  type RefAttributes,
+} from 'react';
 import { View } from 'react-native';
 import Animated, {
   Easing,
@@ -88,6 +95,29 @@ export function usePressScale(scale: number = motion.pressScale) {
   return { style, onPressIn, onPressOut };
 }
 
+/**
+ * Makes an Animated component accept NativeWind `className` next to animated styles.
+ *
+ * Mapping className straight onto `style` merges the class styles into the animated
+ * style's handle; Reanimated then sees one handle and drops every class (rows lose
+ * flex-row, background, border…). Resolving the classes into their own prop keeps
+ * them as a separate entry in the style array.
+ */
+export function withClassName<P extends { style?: unknown }>(Component: ComponentType<P>) {
+  type Props = P & { className?: string };
+  const Styled = forwardRef<View, Props & { classStyle?: unknown }>(function StyledAnimated(
+    { classStyle, style, ...props },
+    ref,
+  ) {
+    return createElement(Component as ComponentType<object>, {
+      ...props,
+      ref,
+      style: [classStyle, style],
+    } as object);
+  });
+  cssInterop(Styled, { className: 'classStyle' } as never);
+  return Styled as unknown as ComponentType<Props & RefAttributes<View>>;
+}
+
 /** Animated.View that also understands NativeWind `className`. */
-export const AnimatedView = Animated.createAnimatedComponent(View);
-cssInterop(AnimatedView, { className: 'style' });
+export const AnimatedView = withClassName(Animated.createAnimatedComponent(View));

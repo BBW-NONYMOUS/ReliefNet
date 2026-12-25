@@ -7,6 +7,7 @@ import { Icon, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
 import { colors } from '@/theme/tokens';
 
+import { MAP_PITCH, MapViewToggle, useMapViewStore } from './mapView';
 import { MAP_STYLE_URL, RouteLine, UserDot, boundsOf, toLngLat } from './openFreeMap';
 
 import type { Coords } from '@/services/location';
@@ -71,6 +72,8 @@ export function AreaMap({
 }: AreaMapProps) {
   const camera = useRef<CameraRef>(null);
   const ready = useRef(false);
+  const view = useMapViewStore((s) => s.view);
+  const pitch = MAP_PITCH[view];
   // Marker taps also reach the map's onPress on some platforms; ignore that echo.
   const markerPressedAt = useRef(0);
   // Last pin placed by a tap on the map itself: no need to re-centre under the finger.
@@ -91,11 +94,11 @@ export function AreaMap({
     if (userLocation) pts.push(userLocation);
     if (draftPin) pts.push(draftPin);
     if (pts.length === 1) {
-      camera.current.flyTo({ center: toLngLat(pts[0]!), zoom: 15, padding, duration: 400 });
+      camera.current.flyTo({ center: toLngLat(pts[0]!), zoom: 15, pitch, padding, duration: 400 });
       return;
     }
     const bounds = boundsOf(pts);
-    if (bounds) camera.current.fitBounds(bounds, { padding, duration: 500 });
+    if (bounds) camera.current.fitBounds(bounds, { pitch, padding, duration: 500 });
   };
 
   // Re-frame when the set of pins changes (new alert), we first locate, or a route arrives.
@@ -104,11 +107,19 @@ export function AreaMap({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(fit, [pinKey, located, route]);
 
+  // Tilt or flatten when the view is switched; a drawn route is re-framed so it stays in sight.
+  useEffect(() => {
+    if (!ready.current || !camera.current) return;
+    if (route?.coords.length) fit();
+    else void camera.current.setStop({ pitch, duration: 400, easing: 'ease' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pitch]);
+
   // Centre on a pin picked from outside the map (e.g. the summary card list).
   useEffect(() => {
     const p = points.find((x) => x.id === selectedId);
     if (!p || !ready.current || !camera.current || route) return;
-    camera.current.easeTo({ center: [p.lng, p.lat], padding, duration: 300 });
+    camera.current.easeTo({ center: [p.lng, p.lat], pitch, padding, duration: 300 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
@@ -117,7 +128,7 @@ export function AreaMap({
   useEffect(() => {
     if (!draftPin || draftKey === placedOnMap.current) return;
     if (!ready.current || !camera.current) return;
-    camera.current.flyTo({ center: toLngLat(draftPin), zoom: 16, padding, duration: 400 });
+    camera.current.flyTo({ center: toLngLat(draftPin), zoom: 16, pitch, padding, duration: 400 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey]);
 
@@ -140,6 +151,7 @@ export function AreaMap({
         style={{ flex: 1 }}
         mapStyle={MAP_STYLE_URL}
         logo={false}
+        touchPitch={view === '3d'}
         compass
         compassPosition={{ top: insets.top + 72, right: 20 }}
         scaleBar
@@ -164,7 +176,7 @@ export function AreaMap({
       >
         <Camera
           ref={camera}
-          initialViewState={{ center: toLngLat(initial), zoom: zoomedIn ? 14 : 9 }}
+          initialViewState={{ center: toLngLat(initial), zoom: zoomedIn ? 14 : 9, pitch }}
         />
         <RouteLine route={route ?? null} />
         <UserDot at={userLocation} />
@@ -210,6 +222,8 @@ export function AreaMap({
           </Marker>
         ) : null}
       </Map>
+      {/* Below the attribution button and scale bar. */}
+      <MapViewToggle style={{ top: insets.top + 48, left: 12 }} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('map.showAll')}

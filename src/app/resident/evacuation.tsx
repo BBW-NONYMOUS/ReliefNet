@@ -56,7 +56,7 @@ export default function Evacuation() {
   }, [centers, me]);
 
   const [mode, setMode] = useState<TravelMode>('walk');
-  // The Map tab opens this screen with the centre the resident tapped.
+  // The Report screen's map opens this screen with the centre the resident tapped.
   const params = useLocalSearchParams<{ centerId?: string }>();
   const [pickedId, setPickedId] = useState<string | null>(
     typeof params.centerId === 'string' && params.centerId ? params.centerId : null,

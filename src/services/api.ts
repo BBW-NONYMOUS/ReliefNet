@@ -163,7 +163,7 @@ export function toApiError(error: unknown): ApiError {
   if (!error.response) {
     return new ApiError('network', 'No connection. Check your signal and try again.');
   }
-  
+
   const { status, data } = error.response as { status: number; data: LaravelErrorBody };
   const message = data?.message ?? 'Something went wrong. Please try again.';
   switch (status) {

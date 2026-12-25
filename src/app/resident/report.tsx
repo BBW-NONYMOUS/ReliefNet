@@ -34,6 +34,7 @@ import { useUserPlace } from '@/features/auth/hooks';
 import { useUser } from '@/features/auth/store';
 import {
   LocationTracker,
+  MapFilterChips,
   SelectedPinCard,
   useAreaMap,
   type TrackedLocation,
@@ -51,8 +52,9 @@ import { INCIDENT_TYPES } from '@/types/domain';
 
 /**
  * Report an incident over a full-screen map of the resident's area (alerts,
- * evacuation centres, their past reports). Tap the map or drag the pin to mark
- * the affected spot; the form floats over the map in a frosted panel that
+ * evacuation centres, their past reports), filtered by the chips in the header.
+ * This is also the resident's area map; there is no separate Map tab. Tap or
+ * long-press the map to mark the affected spot; the form floats over the map in a frosted panel that
  * opens upward for the type, photos and details.
  */
 export default function ReportIncident() {
@@ -289,7 +291,10 @@ export default function ReportIncident() {
         onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)}
       >
         <FrostedSurface />
-        <AppHeader title={t('resident.reportTitle')} />
+        <AppHeader title={t('resident.reportTitle')} floating />
+        <View className="px-4 pb-3">
+          <MapFilterChips area={area} />
+        </View>
       </View>
 
       <KeyboardAvoidingView

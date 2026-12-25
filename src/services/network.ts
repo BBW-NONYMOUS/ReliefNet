@@ -25,6 +25,8 @@ function set(next: boolean) {
 }
 
 let started = false;
+
+
 export function startNetworkMonitoring(): () => void {
   if (started) return () => {};
   started = true;

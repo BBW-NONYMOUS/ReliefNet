@@ -26,7 +26,7 @@ export interface MapSources {
 }
 
 /**
- * Pins for the resident Map tab. Ids are prefixed by kind so an alert and the
+ * Pins for the resident area map (Report screen). Ids are prefixed by kind so an alert and the
  * resident's own report of the same incident can't collide; a report that is
  * already shown as an alert is dropped.
  */

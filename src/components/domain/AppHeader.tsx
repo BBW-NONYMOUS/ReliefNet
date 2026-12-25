@@ -37,6 +37,8 @@ export type AppHeaderProps =
       actions?: HeaderAction[];
       right?: ReactNode;
       inverse?: boolean;
+      /** No fill or border of its own: sits on a FrostedSurface over a map. */
+      floating?: boolean;
     };
 
 /** Greeting header (avatar · hello · bell) or a back header with title, built on React Native Reusables buttons. */
@@ -98,7 +100,7 @@ export function AppHeader(props: AppHeaderProps) {
     <View
       className={cn(
         'min-h-16 flex-row items-center gap-1 px-2 py-1',
-        !props.inverse && 'mb-2 border-b border-border bg-card shadow-card',
+        !props.inverse && !props.floating && 'mb-2 border-b border-border bg-card shadow-card',
       )}
     >
       {onBack ? (

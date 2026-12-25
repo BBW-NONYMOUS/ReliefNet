@@ -41,8 +41,11 @@ export const queryPersister = createAsyncStoragePersister({
 /** Bump to drop persisted caches after a breaking API change. */
 export const QUERY_CACHE_BUSTER = 'v1';
 
+//queryClient.setQueryData(['query-cache-buster'], QUERY_CACHE_BUSTER);
+
 export const queryKeys = {
   me: ['me'] as const,
+
   locations: ['locations'] as const,
   alerts: (purokId: string | null | undefined) => ['alerts', purokId] as const,
   myRequests: ['me', 'requests'] as const,

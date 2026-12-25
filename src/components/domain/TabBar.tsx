@@ -68,7 +68,9 @@ export function TabBar({
         onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
         className="min-h-12 flex-1 items-center justify-center gap-1 rounded-card py-1 active:opacity-70"
       >
+        {/* Not collapsable: Android flattens it while it has no fill, then drops the radius when tinted. */}
         <View
+          collapsable={false}
           className={cn(
             'h-[30px] w-full max-w-14 items-center justify-center rounded-pill',
             focused && 'bg-primary-light',

@@ -51,6 +51,9 @@ export function bootstrapApp() {
 
   configureNotificationHandler();
 
+
+// configure the outbox to send queued items when the user is signed in and online
+
   configureOutbox({
     getUserId: () => useAuthStore.getState().user?.id,
     senders: {
@@ -73,6 +76,8 @@ export function bootstrapApp() {
     },
   });
 }
+
+// ---------------------------------------------------------------------------------------
 
 function openNotification(data: Record<string, unknown> | undefined) {
   if (!data) return;
